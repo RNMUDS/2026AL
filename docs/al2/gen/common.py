@@ -27,7 +27,7 @@ def apply_blanks(src, items):
     return src
 
 
-FOLD_WEEKS = ("02", "03", "04", "05", "06", "07", "08", "09", "10")     # コードを開閉できる箱に入れる回（第2回から）
+FOLD_WEEKS = ("02", "03", "04", "05", "06", "07", "08", "09", "10", "11")     # コードを開閉できる箱に入れる回（第2回から）
 COMMENTED_REF_WEEKS = ("04",)      # 参考のコードにもコメントを付け、★ の行を実践の穴のヒントにする回
 CREATIVE_WEEKS = ("05", "06", "07", "08", "09", "10")      # 実践を穴埋めではなく、★ の部分を書き換えて作品を作る「クリエイティブ演習」にする回
 # クリエイティブ演習の回の「参考と演習」の説明: (参考の中身と見方, 演習の中身, ★ で書き換える部分, 標準課題で使うもの)
@@ -191,11 +191,11 @@ def plain(text, label):
     return f'<pre><span class="code-label">{label}</span>\n{H.escape(text.rstrip())}</pre>'
 
 
-def run(img, note, window=None):
+def run(img, note, window=None, window_label="開いた窓（最後まで進めたところ）"):
     """実行結果のキャプチャと、読み取り方の説明をまとめて出力する。
     window を渡すと、pygame の窓の画面（最後まで進めたところ）も並べる。"""
     win = (f"""
-      <p class="run-label">▶ 開いた窓（最後まで進めたところ）</p>
+      <p class="run-label">▶ {window_label}</p>
       <div class="run-capture">
         <img src="images/{window}">
       </div>""" if window else "")

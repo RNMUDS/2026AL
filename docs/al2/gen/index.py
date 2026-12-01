@@ -27,15 +27,15 @@ TOPICS = {
     "08": ("巡回", "巡回セールスマン問題・階乗・NP困難"),
     "09": ("巡回", "貪欲法・局所最適・近似解"),
     "10": ("巡回", "動的計画法・bitDP・ビット演算"),
-    "11": ("整理", "アルゴリズムの使い分け"),
-    "12": ("応用", "ナップサック問題・アイテム収集"),
-    "13": ("制作", "設計シート・動く最小版"),
-    "14": ("制作", "テスト・デバッグ・レポート"),
-    "15": ("まとめ", "焼きなまし法・遺伝的アルゴリズム"),
+    "11": ("制作", "テーマ決め・企画・ひな形"),
+    "12": ("制作", "アルゴリズムを動かす"),
+    "13": ("制作", "比較・見せ方"),
+    "14": ("制作", "仕上げ・展示の準備"),
+    "15": ("発表", "展示発表会・振り返り"),
 }
 PHASE_COLOR = {"復習": "#888888", "グラフ": GREEN, "最短経路": GREEN,
                "巡回": AMBER, "整理": "#4FC3F7", "応用": AMBER,
-               "制作": "#4FC3F7", "まとめ": GREEN}
+               "制作": "#4FC3F7", "発表": GREEN}
 
 
 def jp_date(text):
@@ -148,7 +148,7 @@ body = f"""
     <div class="info-grid">
       <div class="mini-card">
         <h5>評価方法</h5>
-        <p>定期試験なし。<strong>毎回の課題提出で100%</strong>。毎回100点＝標準課題70点（Googleスライド: アルゴリズムの仕組みをコード上の変数や数値を用いて図で説明する）＋発展課題30点（アプリ作品を毎回の到達点に分けて育てる。任意）。成績は15回の平均。</p>
+        <p>定期試験なし。<strong>毎回の課題提出で100%</strong>。毎回100点＝標準課題70点（Googleスライド: アルゴリズムの仕組みをコード上の変数や数値を用いて図で説明する）＋発展課題30点（アプリ作品を毎回の到達点に分けて育てる。任意）。<strong>第11〜14回は自由制作</strong>で、第11回は企画スライド、第12〜14回は進み具合スライドを毎回1枚出し、要件を満たせば100点。第15回は作品の展示発表。成績は15回の平均。</p>
       </div>
       <div class="mini-card">
         <h5>使うもの</h5>
@@ -216,14 +216,14 @@ body = f"""
         <text x="350" y="124" text-anchor="middle" fill="#888" font-size="10">最短コストの道</text>
         <line x1="412" y1="102" x2="420" y2="102" stroke="#555" stroke-width="2"/>
         <rect x="422" y="56" width="124" height="92" rx="12" fill="#1A1A1A" stroke="#FFB800" stroke-width="1.5"/>
-        <text x="484" y="80" text-anchor="middle" fill="#888" font-size="11">第8〜12回</text>
+        <text x="484" y="80" text-anchor="middle" fill="#888" font-size="11">第8〜10回</text>
         <text x="484" y="102" text-anchor="middle" fill="#E0E0E0" font-size="12" font-weight="700">最適化</text>
         <text x="484" y="124" text-anchor="middle" fill="#888" font-size="10">いちばん良い順番</text>
         <line x1="546" y1="102" x2="554" y2="102" stroke="#555" stroke-width="2"/>
         <rect x="556" y="56" width="124" height="92" rx="12" fill="#1A1A1A" stroke="#4FC3F7" stroke-width="1.5"/>
-        <text x="618" y="80" text-anchor="middle" fill="#888" font-size="11">第13〜15回</text>
-        <text x="618" y="102" text-anchor="middle" fill="#E0E0E0" font-size="12" font-weight="700">作品制作</text>
-        <text x="618" y="124" text-anchor="middle" fill="#888" font-size="10">自分のテーマで作る</text>
+        <text x="618" y="80" text-anchor="middle" fill="#888" font-size="11">第11〜15回</text>
+        <text x="618" y="102" text-anchor="middle" fill="#E0E0E0" font-size="12" font-weight="700">自由制作</text>
+        <text x="618" y="124" text-anchor="middle" fill="#888" font-size="10">作って展示で見せる</text>
         <text x="350" y="180" text-anchor="middle" fill="#FFB800" font-size="12" font-weight="700">前期は「探す」。後期は「数多くある選び方の中から、いちばん良い選び方を見つける」</text>
       </svg>
     </div>

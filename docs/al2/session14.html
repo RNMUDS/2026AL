@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第14回: 実践的課題（2）仕上げとレポート作成 | アルゴリズム論及び演習II</title>
+<title>第14回: 自由制作（4）仕上げと展示の準備 | アルゴリズム論及び演習II</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -107,6 +107,32 @@ footer { background: #0A0A0A; color: #888888; padding: 2rem 0; text-align: cente
 /* ============ SCROLL TARGET OFFSET ============ */
 [id] { scroll-margin-top: 3rem; }
 
+/* ============ CODE FOLD（コードの開閉） ============ */
+details.code-fold { margin: 0.6rem 0 1rem; }
+details.code-fold > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.7rem;
+  background: #141414; border: 1px solid #333; border-radius: 10px;
+  padding: 0.5rem 0.9rem; font-size: 0.88rem; color: #E0E0E0; user-select: none;
+}
+details.code-fold > summary::-webkit-details-marker { display: none; }
+details.code-fold > summary::before { content: "▶"; color: #76B900; font-size: 0.75rem; transition: transform 0.2s; }
+details.code-fold[open] > summary::before { transform: rotate(90deg); }
+details.code-fold > summary:hover { border-color: #76B900; }
+details.code-fold .fold-name { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+details.code-fold .fold-meta { color: #888; font-size: 0.8rem; }
+details.code-fold .fold-hint { margin-left: auto; color: #888; font-size: 0.8rem; }
+details.code-fold .fold-hint::after { content: "クリックで開く"; }
+details.code-fold[open] .fold-hint::after { content: "クリックで閉じる"; }
+details.code-fold[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+details.code-fold > pre { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.fold-all-btn {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  background: #1A1A1A; color: #E0E0E0; border: 1px solid #76B900; border-radius: 999px;
+  padding: 0.5rem 1rem; font-size: 0.82rem; cursor: pointer; font-family: 'Noto Sans JP', sans-serif;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+.fold-all-btn:hover { background: #76B900; color: #fff; }
+
 /* ============ COPY BUTTON ============ */
 pre { position: relative; }
 .copy-btn {
@@ -189,937 +215,40 @@ a.sub-item:hover { border-color: #4A7A00; }
 <body>
 
 <nav class="section-nav"><div style="display:flex;align-items:center;gap:0.1rem;margin-right:0.8rem;border-right:1px solid #333;padding-right:0.8rem"><span style="color:#666;font-size:0.5rem;white-space:nowrap">回:</span><a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session01.html">1</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session02.html">2</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session03.html">3</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session04.html">4</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session05.html">5</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session06.html">6</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session07.html">7</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session08.html">8</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session09.html">9</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session10.html">10</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session11.html">11</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session12.html">12</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session13.html">13</a> <a style="color:#76B900;background:rgba(118,185,0,0.15);font-size:0.6rem;padding:0.2rem 0.5rem;border-radius:4px" href="session14.html">14</a> <a style="color:#666;font-size:0.6rem;padding:0.2rem 0.5rem" href="session15.html">15</a></div>
-  <a href="#sec-submission">提出</a>
-  <a href="#sec-explanation">テストと仕上げ</a>
-  <a href="#sec-examples">例題</a>
-  <a href="#sec-slides" class="nav-assignment">標準課題</a>
-  <a href="#sec-advanced">発展課題</a>
-  <a href="#sec-submit">提出と評価</a>
-  <a href="#answers-section">解答</a>
+  <a href="session11.html#sec-explanation">自由制作の進め方</a>
 </nav>
 
 <header class="hero">
   <div class="container">
     <div class="hero-badge">アルゴリズム論及び演習II ─ 2026年度後期</div>
-    <h1>第14回: 実践的課題（2）仕上げとレポート作成</h1>
-    <p>動作を検証して作品を仕上げ、使ったアルゴリズムの構成と実行結果をレポートにまとめる</p>
+    <h1>第14回: 自由制作（4）仕上げと展示の準備</h1>
+    <p>作品を仕上げ、展示で「どこでアルゴリズムが動いているか」を説明する準備をする</p>
   </div>
 </header>
-
-<!-- ============ SUBMISSION GUIDE ============ -->
-<section id="sec-submission" style="padding-top:2rem;padding-bottom:0">
-  <div class="container">
-    <div class="submission-box">
-      <h3>提出ガイド（今回の提出物）</h3>
-      <div class="submission-items">
-        <a class="sub-item" href="#sec-slides"><span class="sub-count">70点</span><span class="tag tag-standard">標準課題</span>アルゴリズムの仕組みを、コード上の変数や数値を用いて図で説明する</a>
-        <a class="sub-item" href="#sec-advanced"><span class="sub-count">30点</span><span class="tag tag-advanced">発展課題</span>作品4 自由テーマ ─ 今回の到達点: 変な入力で落ちず、例題と同じ答えになる</a>
-      </div>
-      <div style="background:#0a1a0a;border:1px solid #4A7A00;border-radius:8px;padding:0.8rem 1rem;margin-top:1rem;font-size:0.9rem;color:#93D500">
-        <strong>提出方法:</strong> 第14回のGoogleスライドを新しく作る（発展課題に取り組んだ人は標準課題とは別ファイルを作成） →
-        PDFに書き出してManabaに提出。
-        締切は<strong>次回の授業が始まる時刻</strong>です。
-      </div>
-    </div>
-  </div>
-</section>
 
 <section id="sec-explanation">
   <div class="container">
     <div class="section-header">
       <div class="section-num" style="background:#76B900">1</div>
-      <h2>テストと仕上げ</h2>
+      <h2>第14回: 自由制作（4）仕上げと展示の準備</h2>
     </div>
-    <p style="font-size:1.05rem;margin-bottom:1.5rem">
-      第14回は、プログラムを<strong>テストで確かめる</strong>回です。
-      プログラムは、正しい入力で動くだけでは完成ではありません。
-      <strong>変な入力を与えても止まらないようにする</strong>ことが、いちばん大切な仕上げです。
-      発展課題に取り組んでいる人は、作品4を仕上げる回でもあります（発展課題の要件4「変な入力で落ちない」はここで学ぶ内容です）。
-    </p>
-
-    <div class="analogy">
-      料理を人に出す前に、味見をして、熱すぎないか確かめ、盛り付けを整えます。
-      プログラムも同じで、自分だけが正しく使えるものは「まだ完成していない」状態です。
-      作った本人は正しい入力しか試しませんが、ほかの人は思いもよらない使い方をします。
+    <div class="note-warn">
+      <strong>このページは準備中です。</strong>
+      授業の前日までに、この回の内容と提出物の詳細を載せます。
     </div>
-
-      <div class="diagram-container">
-        <svg viewBox="0 0 700 228" width="700" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans JP, sans-serif" style="background:#0A0A0A">
-        <text x="350" y="26" text-anchor="middle" fill="#76B900" font-weight="700" font-size="15">提出する前に必ず試す4種類の入力</text>
-        <text x="350" y="46" text-anchor="middle" fill="#888888" font-size="11">バグの多くは「ふつうでない入力」で見つかる</text>
-        <rect x="20" y="62" width="152" height="124" rx="12" fill="#141414" stroke="#76B900" stroke-width="1.6"/>
-        <text x="96" y="90" text-anchor="middle" fill="#76B900" font-size="14" font-weight="700">空っぽ</text>
-        <text x="96" y="116" text-anchor="middle" fill="#E0E0E0" font-size="11">何も入力されなかったとき</text>
-        <text x="96" y="132" text-anchor="middle" fill="#E0E0E0" font-size="11"></text>
-        <text x="96" y="156" text-anchor="middle" fill="#888888" font-size="10">空の文字列、空のリスト、</text>
-        <text x="96" y="171" text-anchor="middle" fill="#888888" font-size="10">都市0個</text>
-        <rect x="17" y="59" width="158" height="130" rx="14" fill="none" stroke="#FFB800" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.000;0.010;0.230;0.250;1" dur="12s" repeatCount="indefinite"/></rect>
-        <rect x="188" y="62" width="152" height="124" rx="12" fill="#141414" stroke="#76B900" stroke-width="1.6"/>
-        <text x="264" y="90" text-anchor="middle" fill="#76B900" font-size="14" font-weight="700">はしっこ</text>
-        <text x="264" y="116" text-anchor="middle" fill="#E0E0E0" font-size="11">ぎりぎりの値を入れたとき</text>
-        <text x="264" y="132" text-anchor="middle" fill="#E0E0E0" font-size="11"></text>
-        <text x="264" y="156" text-anchor="middle" fill="#888888" font-size="10">0、1、いちばん大きい値</text>
-        <rect x="185" y="59" width="158" height="130" rx="14" fill="none" stroke="#FFB800" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.250;0.260;0.480;0.500;1" dur="12s" repeatCount="indefinite"/></rect>
-        <rect x="356" y="62" width="152" height="124" rx="12" fill="#141414" stroke="#FFB800" stroke-width="1.6"/>
-        <text x="432" y="90" text-anchor="middle" fill="#FFB800" font-size="14" font-weight="700">範囲の外</text>
-        <text x="432" y="116" text-anchor="middle" fill="#E0E0E0" font-size="11">ありえない値を入れたとき</text>
-        <text x="432" y="132" text-anchor="middle" fill="#E0E0E0" font-size="11"></text>
-        <text x="432" y="156" text-anchor="middle" fill="#888888" font-size="10">マイナス、迷路の外、大き</text>
-        <text x="432" y="171" text-anchor="middle" fill="#888888" font-size="10">すぎる数</text>
-        <rect x="353" y="59" width="158" height="130" rx="14" fill="none" stroke="#FFB800" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.500;0.510;0.730;0.750;1" dur="12s" repeatCount="indefinite"/></rect>
-        <rect x="524" y="62" width="152" height="124" rx="12" fill="#141414" stroke="#FFB800" stroke-width="1.6"/>
-        <text x="600" y="90" text-anchor="middle" fill="#FFB800" font-size="14" font-weight="700">形がちがう</text>
-        <text x="600" y="116" text-anchor="middle" fill="#E0E0E0" font-size="11">想定と違う形のとき</text>
-        <text x="600" y="132" text-anchor="middle" fill="#E0E0E0" font-size="11"></text>
-        <text x="600" y="156" text-anchor="middle" fill="#888888" font-size="10">数字のかわりに文字、使え</text>
-        <text x="600" y="171" text-anchor="middle" fill="#888888" font-size="10">ない記号</text>
-        <rect x="521" y="59" width="158" height="130" rx="14" fill="none" stroke="#FFB800" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.750;0.760;0.980;1.000;1" dur="12s" repeatCount="indefinite"/></rect>
-        <text x="350" y="212" text-anchor="middle" fill="#FFB800" font-size="12" font-weight="700">「エラーで止まらない」だけでなく「理由を教えてくれる」ところまで直す</text>
-        </svg>
-      </div>
-
     <div class="concept-box">
-      <h4>テストの書き方</h4>
-      <p style="font-size:0.95rem">
-        テストとは、<strong>わざと特別な入力を与えて、正しく動くか確かめる作業</strong>のことです。
-        頭の中でやるのではなく、実際に動かして結果を記録します。
-      </p>
-      <table>
-        <tr><th>試すこと</th><th>期待する動き</th></tr>
-        <tr><td>空の入力（何も入れない）</td><td>エラーで止まらず、「入力してください」と伝える</td></tr>
-        <tr><td>いちばん小さい値・大きい値</td><td>正しく計算できる</td></tr>
-        <tr><td>ありえない値（マイナス、範囲外）</td><td>受けつけず、理由を伝える</td></tr>
-        <tr><td>形が違う入力（数字のはずが文字）</td><td>受けつけず、理由を伝える</td></tr>
-      </table>
-      <p style="font-size:0.95rem;margin-top:0.8rem">
-        標準課題では、<strong>この表の4行それぞれについて自分で入力を決め、実際に試した結果</strong>を図にします。
-      </p>
-    </div>
-
-      <div class="diagram-container">
-        <svg viewBox="0 0 700 318" width="700" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans JP, sans-serif" style="background:#0A0A0A">
-        <text x="350" y="26" text-anchor="middle" fill="#76B900" font-weight="700" font-size="15">print デバッグの5ステップ</text>
-        <rect x="60" y="54" width="580" height="38" rx="9" fill="#141414" stroke="#333"/>
-        <text x="80" y="79" fill="#76B900" font-size="13" font-weight="700">① 変だと気づく</text>
-        <text x="300" y="79" fill="#ccc" font-size="11">答えがおかしい／エラーで止まる</text>
-        <rect x="57" y="51" width="586" height="44" rx="11" fill="none" stroke="#FFB800" stroke-width="2.5" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.000;0.010;0.180;0.200;1" dur="14s" repeatCount="indefinite"/></rect>
-        <text x="350" y="102" text-anchor="middle" fill="#555" font-size="12">▼</text>
-        <rect x="60" y="100" width="580" height="38" rx="9" fill="#141414" stroke="#333"/>
-        <text x="80" y="125" fill="#76B900" font-size="13" font-weight="700">② あたりを付ける</text>
-        <text x="300" y="125" fill="#ccc" font-size="11">どのあたりの行が怪しいか考える</text>
-        <rect x="57" y="97" width="586" height="44" rx="11" fill="none" stroke="#FFB800" stroke-width="2.5" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.200;0.210;0.380;0.400;1" dur="14s" repeatCount="indefinite"/></rect>
-        <text x="350" y="148" text-anchor="middle" fill="#555" font-size="12">▼</text>
-        <rect x="60" y="146" width="580" height="38" rx="9" fill="#141414" stroke="#333"/>
-        <text x="80" y="171" fill="#FFB800" font-size="13" font-weight="700">③ print を入れる</text>
-        <text x="300" y="171" fill="#ccc" font-size="11">変数の中身をその場で表示する</text>
-        <rect x="57" y="143" width="586" height="44" rx="11" fill="none" stroke="#FFB800" stroke-width="2.5" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.400;0.410;0.580;0.600;1" dur="14s" repeatCount="indefinite"/></rect>
-        <text x="350" y="194" text-anchor="middle" fill="#555" font-size="12">▼</text>
-        <rect x="60" y="192" width="580" height="38" rx="9" fill="#141414" stroke="#333"/>
-        <text x="80" y="217" fill="#FFB800" font-size="13" font-weight="700">④ 見比べる</text>
-        <text x="300" y="217" fill="#ccc" font-size="11">自分の思っている値と実際の値を比べる</text>
-        <rect x="57" y="189" width="586" height="44" rx="11" fill="none" stroke="#FFB800" stroke-width="2.5" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.600;0.610;0.780;0.800;1" dur="14s" repeatCount="indefinite"/></rect>
-        <text x="350" y="240" text-anchor="middle" fill="#555" font-size="12">▼</text>
-        <rect x="60" y="238" width="580" height="38" rx="9" fill="#141414" stroke="#333"/>
-        <text x="80" y="263" fill="#76B900" font-size="13" font-weight="700">⑤ 直して print を消す</text>
-        <text x="300" y="263" fill="#ccc" font-size="11">原因が分かったら直し、print は消す</text>
-        <rect x="57" y="235" width="586" height="44" rx="11" fill="none" stroke="#FFB800" stroke-width="2.5" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.800;0.810;0.980;1.000;1" dur="14s" repeatCount="indefinite"/></rect>
-        <text x="350" y="300" text-anchor="middle" fill="#FFB800" font-size="12" font-weight="700">エラーの文は、いちばん下の行から読む。何行目で何が起きたかが書いてある</text>
-        </svg>
-      </div>
-
-    <div class="concept-box">
-      <h4>エラーの読み方</h4>
-      <p style="font-size:0.95rem">
-        エラーが出たときは、<strong>いちばん下の行</strong>から読みます。
-        エラーの名前と、何が起きたかが書いてあります。
-      </p>
-      <table>
-        <tr><th>エラーの名前</th><th>意味</th><th>よくある原因</th></tr>
-        <tr><td><code>IndexError</code></td><td>リストの範囲外を見た</td><td>迷路の外のマスを見ようとした</td></tr>
-        <tr><td><code>KeyError</code></td><td>辞書にない鍵を使った</td><td>存在しない駅名や地点名を書いた</td></tr>
-        <tr><td><code>TypeError</code></td><td>型が合わない</td><td>文字列と数を足そうとした</td></tr>
-        <tr><td><code>ValueError</code></td><td>値の形が合わない</td><td><code>int("abc")</code> のように変換できない</td></tr>
-        <tr><td><code>ZeroDivisionError</code></td><td>0で割った</td><td>0件のときに平均を計算した</td></tr>
-      </table>
-      <p style="font-size:0.95rem;margin-top:0.8rem">
-        エラーの1つ上の行には、<strong>何行目で起きたか</strong>が書いてあります。その行から読み始めてください。
-      </p>
-    </div>
-
-      <div class="diagram-container">
-        <svg viewBox="0 0 700 396" width="700" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans JP, sans-serif" style="background:#0A0A0A">
-        <text x="350" y="26" text-anchor="middle" fill="#76B900" font-weight="700" font-size="15">作品を人に説明するときの7つの見出し（発展課題の作品スライドの材料）</text>
-        <rect x="24" y="48" width="652" height="38" rx="8" fill="#141414" stroke="#282828"/>
-        <text x="40" y="65" fill="#76B900" font-size="12" font-weight="700">1. 作品の名前と概要</text>
-        <text x="40" y="81" fill="#888888" font-size="10">何を作ったかを3行で</text>
-        <text x="290" y="73" fill="#bbb" font-size="11">沼をよけろ！コスト迷路。プレイヤーが道を選び…</text>
-        <rect x="24" y="92" width="652" height="38" rx="8" fill="#101010" stroke="#282828"/>
-        <text x="40" y="109" fill="#76B900" font-size="12" font-weight="700">2. 使ったアルゴリズム</text>
-        <text x="40" y="125" fill="#888888" font-size="10">名前と、なぜ選んだか</text>
-        <text x="290" y="117" fill="#bbb" font-size="11">ダイクストラ法。マスごとに時間が違うため…</text>
-        <rect x="24" y="136" width="652" height="38" rx="8" fill="#141414" stroke="#282828"/>
-        <text x="40" y="153" fill="#76B900" font-size="12" font-weight="700">3. 動かし方</text>
-        <text x="40" y="169" fill="#888888" font-size="10">実行手順と入力の例</text>
-        <text x="290" y="161" fill="#bbb" font-size="11">app.py を ▷ で実行し、道を入力…</text>
-        <rect x="24" y="180" width="652" height="38" rx="8" fill="#101010" stroke="#282828"/>
-        <text x="40" y="197" fill="#76B900" font-size="12" font-weight="700">4. 実行結果</text>
-        <text x="40" y="213" fill="#888888" font-size="10">画面のコピーと、読み取れること</text>
-        <text x="290" y="205" fill="#bbb" font-size="11">図1のとおり、プレイヤー42秒・最短18秒…</text>
-        <rect x="24" y="224" width="652" height="38" rx="8" fill="#141414" stroke="#282828"/>
-        <text x="40" y="241" fill="#76B900" font-size="12" font-weight="700">5. 調べたこと</text>
-        <text x="40" y="257" fill="#888888" font-size="10">表と図で数値を示す</text>
-        <text x="290" y="249" fill="#bbb" font-size="11">表1のとおり、ステージを大きくすると…</text>
-        <rect x="24" y="268" width="652" height="38" rx="8" fill="#101010" stroke="#282828"/>
-        <text x="40" y="285" fill="#76B900" font-size="12" font-weight="700">6. 苦労した点</text>
-        <text x="40" y="301" fill="#888888" font-size="10">つまずきと、どう解決したか</text>
-        <text x="290" y="293" fill="#bbb" font-size="11">IndexError が出た。行の長さがそろって…</text>
-        <rect x="24" y="312" width="652" height="38" rx="8" fill="#141414" stroke="#282828"/>
-        <text x="40" y="329" fill="#76B900" font-size="12" font-weight="700">7. これからやりたいこと</text>
-        <text x="40" y="345" fill="#888888" font-size="10">足せなかった機能</text>
-        <text x="290" y="337" fill="#bbb" font-size="11">ステージを3つに増やしたい…</text>
-        <text x="350" y="378" text-anchor="middle" fill="#FFB800" font-size="12" font-weight="700">「動きました」だけでは足りない。数値と、そこから読み取れることを書く</text>
-        </svg>
-      </div>
-  </div>
-</section>
-
-<section id="sec-examples">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-num" style="background:#76B900">2</div>
-      <h2>例題</h2>
-    </div>
-    <p style="margin-bottom:1.5rem">例題1と例題2のコードを実行してください。まず作業フォルダを用意します。</p>
-
-    <div class="card" style="border-left:4px solid #76B900;margin-bottom:2rem">
-      <div class="card-header">
-        <span class="tag" style="background:#1a2e0a;color:#76B900">準備</span>
-        <h3>VS Code でフォルダとファイルを用意する</h3>
-      </div>
-
-      <div class="setup-step">
-        <p class="step-title">Step 1: 作業フォルダを作る</p>
-        <ol>
-          <li>デスクトップに <strong>AL2</strong> という名前のフォルダを作る（後期の授業ではずっと同じフォルダを使う）</li>
-          <li>AL2 フォルダの中に <strong>No14</strong> という名前のフォルダを作る</li>
-        </ol>
-        <div class="tree">
-          デスクトップ/<br>
-          └── AL2/<br>
-          &nbsp;&nbsp;&nbsp;&nbsp;├── No13/&nbsp;&nbsp;&nbsp;<span style="color:#555">← 前回のファイル</span><br>
-          &nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color:#76B900;font-weight:600">No14/</span>&nbsp;&nbsp;&nbsp;<span style="color:#76B900">← 第14回はここに保存</span>
-        </div>
-      </div>
-
-      <div class="setup-step">
-        <p class="step-title">Step 2: VS Code でフォルダを開く</p>
-        <ol>
-          <li><strong>Visual Studio Code</strong> を起動する</li>
-          <li>メニューから <strong>「ファイル」→「フォルダーを開く」</strong>を選ぶ</li>
-          <li>Step 1 で作った <strong>AL2/No14</strong> フォルダを選んで開く</li>
-        </ol>
-        <p style="color:#888;font-size:0.85rem;margin-top:0.5rem">左側のエクスプローラーに No14 フォルダの中身が表示される（最初は空）。</p>
-      </div>
-
-      <div class="setup-step">
-        <p class="step-title">Step 3: 例題ごとにファイルを作って実行する</p>
-        <ol>
-          <li>左側エクスプローラーの No14 の横にある <strong>新しいファイルアイコン</strong>をクリック</li>
-          <li>ファイル名を入力して Enter（例題1なら <code>AL2-14-ex1.py</code>）</li>
-          <li>例題のコードブロック右上の <strong>コピー</strong>ボタンをクリック</li>
-          <li>VS Code の編集画面に <strong>貼り付ける</strong>（Ctrl+V / Cmd+V）</li>
-          <li><strong>保存する</strong>（Ctrl+S / Cmd+S）</li>
-          <li>右上の <strong>▷（再生ボタン）</strong>をクリックして実行する</li>
-        </ol>
-        <p style="color:#888;font-size:0.85rem;margin-top:0.5rem">今回作るファイル（実践）: <code>AL2-14-ex1.py</code>, <code>AL2-14-ex2.py</code>。参考のコードを保存するときは、名前の最後に <code>-ref</code> を付ける</p>
-      </div>
-
-      <div class="note-warn">
-        <strong>例題は「参考」と「実践」の2つで載せてあります。</strong>
-        <ol style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.9">
-          <li><strong>参考</strong>: コメントなしの完成したコード。まず読んで、全体の流れをつかむ</li>
-          <li><strong>実践</strong>: アルゴリズムの要になる行が <code>____</code>（穴）になっている。
-              丁寧なコメントと、コードの下の「ヒント」「候補」を見て、<strong>自分で埋めてから</strong>実行する</li>
-        </ol>
-        <p style="margin-top:0.5rem">ファイル名は、参考が <code>AL2-14-ex1-ref.py</code>（ref = reference、参考）、
-        実践が <code>AL2-14-ex1.py</code> のように分けます（同じ名前にすると上書きされてしまうため）。
-        課題で使うのは<strong>実践</strong>のファイルです。
-        実行結果がページの画像と同じになれば正解です。ちがえば、どの穴がちがうかを考えて直します。
-        どうしても分からないときだけ、参考のコードと見比べてください。</p>
-      </div>
-    </div>
-
-    <div class="concept-box" style="margin-bottom:1.5rem">
-      <h4>今回のキーワード</h4>
-      <table>
-        <tr><th>用語</th><th>説明</th></tr>
-        <tr><td><strong style="color:#76B900">テスト</strong></td><td>わざと特別な入力を与えて、プログラムが正しく動くか確かめる作業。</td></tr>
-        <tr><td><strong style="color:#76B900">境界値</strong></td><td>0、1、いちばん大きい値など「ぎりぎりの値」。バグの多くは境界値で見つかる。</td></tr>
-        <tr><td><strong style="color:#76B900">デバッグ</strong></td><td>バグ（誤り）をさがして直すこと。<code>print</code> を入れて変数の中身を見る方法がいちばん手軽。</td></tr>
-        <tr><td><strong style="color:#76B900">例外</strong></td><td>プログラムが続けられなくなったときに出るエラー。<code>IndexError</code> や <code>KeyError</code> など種類がある。</td></tr>
-      </table>
-    </div>
-
-    <div class="card example">
-      <div class="card-header">
-        <span class="tag tag-example">例題 1</span>
-        <h3>境界値テストでバグを見つける</h3>
-      </div>
-      <p>第13回のテンプレートAで「プレイヤーの道を受け取る部分」に対し、
-      6種類の入力を与えてテストします。バグのある関数と修正版を並べて比べます。</p>
-
-<p class="run-label">例題1（参考）── 完成したコード。コメントなしで全体の流れをつかむ。保存するなら <code>AL2-14-ex1-ref.py</code> の名前で</p>
-<pre data-blanks="0"><span class="code-label">Python ── AL2-14-ex1-ref.py</span>
-cost_map = [
-    [<span class="num">1</span>, <span class="num">1</span>, <span class="num">5</span>],
-    [<span class="num">9</span>, <span class="num">1</span>, <span class="num">1</span>],
-    [<span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>],
-]
-
-rows = <span class="fn">len</span>(cost_map)
-cols = <span class="fn">len</span>(cost_map[<span class="num">0</span>])
-start = (<span class="num">0</span>, <span class="num">0</span>)
-goal = (rows - <span class="num">1</span>, cols - <span class="num">1</span>)
-
-<span class="kw">def</span> <span class="fn">move_to_route_buggy</span>(moves):
-    <span class="str">&quot;&quot;&quot;&quot;DDRR&quot; を通るマスの並びに変える（バグあり）&quot;&quot;&quot;</span>
-    route = [start]
-    r, c = start
-    <span class="kw">for</span> move <span class="kw">in</span> moves:
-        <span class="kw">if</span> move == <span class="str">&quot;D&quot;</span>:
-            r = r + <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;R&quot;</span>:
-            c = c + <span class="num">1</span>
-        route.append((r, c))
-    <span class="kw">return</span> route
-
-<span class="kw">def</span> <span class="fn">move_to_route_fixed</span>(moves):
-    <span class="str">&quot;&quot;&quot;&quot;DDRR&quot; を通るマスの並びに変える（修正版）&quot;&quot;&quot;</span>
-    route = [start]
-    r, c = start
-    <span class="kw">for</span> move <span class="kw">in</span> moves:
-        <span class="kw">if</span> move == <span class="str">&quot;D&quot;</span>:
-            r = r + <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;U&quot;</span>:
-            r = r - <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;R&quot;</span>:
-            c = c + <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;L&quot;</span>:
-            c = c - <span class="num">1</span>
-        <span class="kw">else</span>:
-            <span class="kw">return</span> <span class="kw">None</span>, <span class="str">f&quot;「{move}」は使えない文字です（D/U/R/L だけ使えます）&quot;</span>
-        <span class="kw">if</span> r &lt; <span class="num">0</span> <span class="kw">or</span> r &gt;= rows <span class="kw">or</span> c &lt; <span class="num">0</span> <span class="kw">or</span> c &gt;= cols:
-            <span class="kw">return</span> <span class="kw">None</span>, <span class="str">&quot;迷路の外に出てしまいました&quot;</span>
-        route.append((r, c))
-    <span class="kw">if</span> route[-<span class="num">1</span>] != goal:
-        <span class="kw">return</span> <span class="kw">None</span>, <span class="str">&quot;ゴールに着いていません&quot;</span>
-    <span class="kw">return</span> route, <span class="str">&quot;OK&quot;</span>
-
-tests = [
-    (<span class="str">&quot;ふつうの道&quot;</span>, <span class="str">&quot;DDRR&quot;</span>),
-    (<span class="str">&quot;空の道&quot;</span>, <span class="str">&quot;&quot;</span>),
-    (<span class="str">&quot;迷路の外に出る道&quot;</span>, <span class="str">&quot;DDDDDD&quot;</span>),
-    (<span class="str">&quot;ゴールに着かない道&quot;</span>, <span class="str">&quot;DR&quot;</span>),
-    (<span class="str">&quot;使えない文字が入った道&quot;</span>, <span class="str">&quot;DDXR&quot;</span>),
-    (<span class="str">&quot;行ったり戻ったりする道&quot;</span>, <span class="str">&quot;DRLDRR&quot;</span>),
-]
-
-<span class="fn">print</span>(<span class="str">&quot;バグのある関数に、6種類の入力を与えてみる&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="kw">for</span> name, moves <span class="kw">in</span> tests:
-    <span class="fn">print</span>(<span class="str">f&quot;入力: {name}（\&quot;{moves}\&quot;）&quot;</span>)
-    route = <span class="fn">move_to_route_buggy</span>(moves)
-    last = route[-<span class="num">1</span>]
-    inside = <span class="num">0</span> &lt;= last[<span class="num">0</span>] &lt; rows <span class="kw">and</span> <span class="num">0</span> &lt;= last[<span class="num">1</span>] &lt; cols
-    <span class="fn">print</span>(<span class="str">f&quot;  最後にいるマス: {last}   迷路の中か: {inside}&quot;</span>)
-    <span class="kw">if</span> <span class="kw">not</span> inside:
-        <span class="fn">print</span>(<span class="str">&quot;  → 迷路の外を指している。このあと cost_map[r][c] でエラーになる&quot;</span>)
-    <span class="fn">print</span>()
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="fn">print</span>(<span class="str">&quot;修正版に、同じ6種類の入力を与えてみる&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="kw">for</span> name, moves <span class="kw">in</span> tests:
-    route, message = <span class="fn">move_to_route_fixed</span>(moves)
-    <span class="kw">if</span> route <span class="kw">is</span> <span class="kw">None</span>:
-        <span class="fn">print</span>(<span class="str">f&quot;入力: {name}（\&quot;{moves}\&quot;）&quot;</span>)
-        <span class="fn">print</span>(<span class="str">f&quot;  → 受けつけない: {message}&quot;</span>)
-    <span class="kw">else</span>:
-        total = <span class="num">0</span>
-        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(route)):
-            r, c = route[i]
-            total = total + cost_map[r][c]
-        <span class="fn">print</span>(<span class="str">f&quot;入力: {name}（\&quot;{moves}\&quot;）&quot;</span>)
-        <span class="fn">print</span>(<span class="str">f&quot;  → OK: {len(route)-1}歩 ／ {total}秒&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="fn">print</span>()
-<span class="fn">print</span>(<span class="str">&quot;修正版は、どの入力でもエラーで止まらず、理由を教えてくれる。&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;「わざと変な入力を試す」ことをテストと呼ぶ。作品を提出する前に必ず行う。&quot;</span>)</pre>
-      <p class="run-label">▶ 実行結果</p>
-      <div class="run-capture">
-        <img src="images/a14_ex1-ref_result.png" alt="AL2-14-ex1-ref.py の実行結果。バグのある関数に、6種類の入力を与えてみる / ========================================================== / 入力: ふつうの道（&quot;DDRR&quot;） / 最後にいるマス: (2, 2)   迷路の中か: True /  / 入力: 空の道（&quot;&quot;） / 最後にいるマス: (0, 0)   迷路の中か: True /  / 入力: 迷路の外に出る道（&quot;DDDDDD&quot;） / 最後にいるマス: (6, 0)   迷路の中か: False / → 迷路の外を指している。このあと cost_map[r][c] でエラーになる /  / 入力: ゴールに着かない道（&quot;DR&quot;） / 最後にいるマス: (1, 1)   迷路の中か: True /  / 入力: 使えない文字が入った道（&quot;DDXR&quot;） / 最後にいるマス: (2, 1)   迷路の中か: True /  / 入力: 行ったり戻ったりする道（&quot;DRLDRR&quot;） / 最後にいるマス: (2, 3)   迷路の中か: False / → 迷路の外を指している。このあと cost_map[r][c] でエラーになる /  / ========================================================== / 修正版に、同じ6種類の入力を与えてみる / ========================================================== / 入力: ふつうの道（&quot;DDRR&quot;） / → OK: 4歩 ／ 12秒 / 入力: 空の道（&quot;&quot;） / → 受けつけない: ゴールに着いていません / 入力: 迷路の外に出る道（&quot;DDDDDD&quot;） / → 受けつけない: 迷路の外に出てしまいました / 入力: ゴールに着かない道（&quot;DR&quot;） / → 受けつけない: ゴールに着いていません / 入力: 使えない文字が入った道（&quot;DDXR&quot;） / → 受けつけない: 「X」は使えない文字です（D/U/R/L だけ使えます） / 入力: 行ったり戻ったりする道（&quot;DRLDRR&quot;） / → OK: 6歩 ／ 22秒 / ========================================================== /  / 修正版は、どの入力でもエラーで止まらず、理由を教えてくれる。 / 「わざと変な入力を試す」ことをテストと呼ぶ。作品を提出する前に必ず行う。" width="477" height="868" loading="lazy">
-      </div>
-      <p class="run-note">バグのある関数では、「迷路の外に出る道」と「行ったり戻ったりする道」が<strong>迷路の外のマスを指したまま</strong>返ってきています。このあと <code>cost_map[r][c]</code> を計算するとエラーで止まります。また「使えない文字が入った道」では、<code>X</code> が無視されて別の場所に着いてしまいました。修正版は、6種類すべてに対してエラーで止まらず、受けつけない場合は<strong>理由を文章で返して</strong>います。「行ったり戻ったりする道」は、ルールの上では正しい道なので受けつけている点にも注目してください。</p>
-<p class="run-label" style="margin-top:1.8rem">例題1（実践）── 参考と同じ方法を<strong>別のデータ</strong>で。要の行が ____ になっているので、コメントを読みながら埋めて、<code>AL2-14-ex1.py</code> の名前で保存して実行する</p>
-<pre data-blanks="2"><span class="code-label">Python ── AL2-14-ex1.py</span>
-<span class="cmt"># 境界値テスト: わざと「特別な入力」を与えて、プログラムが正しく動くか確かめる</span>
-<span class="cmt"># テンプレートAの「プレイヤーの道」を受け取る部分をテストする。</span>
-
-cost_map = [
-    [<span class="num">1</span>, <span class="num">9</span>, <span class="num">1</span>],
-    [<span class="num">1</span>, <span class="num">1</span>, <span class="num">5</span>],
-    [<span class="num">9</span>, <span class="num">1</span>, <span class="num">1</span>],
-]
-
-rows = <span class="fn">len</span>(cost_map)
-cols = <span class="fn">len</span>(cost_map[<span class="num">0</span>])
-start = (<span class="num">0</span>, <span class="num">0</span>)
-goal = (rows - <span class="num">1</span>, cols - <span class="num">1</span>)
-
-
-<span class="kw">def</span> <span class="fn">move_to_route_buggy</span>(moves):
-    <span class="str">&quot;&quot;&quot;&quot;DDRR&quot; を通るマスの並びに変える（バグあり）&quot;&quot;&quot;</span>
-    route = [start]
-    r, c = start
-    <span class="kw">for</span> move <span class="kw">in</span> moves:
-        <span class="kw">if</span> move == <span class="str">&quot;D&quot;</span>:
-            r = r + <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;R&quot;</span>:
-            c = c + <span class="num">1</span>
-        route.append((r, c))
-    <span class="kw">return</span> route
-
-
-<span class="kw">def</span> <span class="fn">move_to_route_fixed</span>(moves):
-    <span class="str">&quot;&quot;&quot;&quot;DDRR&quot; を通るマスの並びに変える（修正版）&quot;&quot;&quot;</span>
-    route = [start]
-    r, c = start
-    <span class="kw">for</span> move <span class="kw">in</span> moves:
-        <span class="kw">if</span> move == <span class="str">&quot;D&quot;</span>:
-            r = r + <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;U&quot;</span>:
-            r = r - <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;R&quot;</span>:
-            c = c + <span class="num">1</span>
-        <span class="kw">elif</span> move == <span class="str">&quot;L&quot;</span>:
-            c = c - <span class="num">1</span>
-        <span class="kw">else</span>:
-            <span class="kw">return</span> <span class="kw">None</span>, <span class="str">f&quot;「{move}」は使えない文字です（D/U/R/L だけ使えます）&quot;</span>
-        <span class="kw">if</span> r &lt; <span class="num">0</span> <span class="kw">or</span> r &gt;= rows <span class="kw">or</span> c &lt; <span class="num">0</span> <span class="kw">or</span> c &gt;= cols:
-            <span class="blank">____</span>      <span class="cmt"># ← 穴1</span>
-        route.append((r, c))
-    <span class="kw">if</span> <span class="blank">____</span>:      <span class="cmt"># ← 穴2</span>
-        <span class="kw">return</span> <span class="kw">None</span>, <span class="str">&quot;ゴールに着いていません&quot;</span>
-    <span class="kw">return</span> route, <span class="str">&quot;OK&quot;</span>
-
-
-tests = [
-    (<span class="str">&quot;ふつうの道&quot;</span>, <span class="str">&quot;DRDR&quot;</span>),
-    (<span class="str">&quot;空の道&quot;</span>, <span class="str">&quot;&quot;</span>),
-    (<span class="str">&quot;迷路の外に出る道&quot;</span>, <span class="str">&quot;RRRRR&quot;</span>),
-    (<span class="str">&quot;ゴールに着かない道&quot;</span>, <span class="str">&quot;RD&quot;</span>),
-    (<span class="str">&quot;使えない文字が入った道&quot;</span>, <span class="str">&quot;DRQR&quot;</span>),
-    (<span class="str">&quot;行ったり戻ったりする道&quot;</span>, <span class="str">&quot;DDRURD&quot;</span>),
-]
-
-<span class="fn">print</span>(<span class="str">&quot;バグのある関数に、6種類の入力を与えてみる&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="kw">for</span> name, moves <span class="kw">in</span> tests:
-    <span class="fn">print</span>(<span class="str">f&quot;入力: {name}（\&quot;{moves}\&quot;）&quot;</span>)
-    route = <span class="fn">move_to_route_buggy</span>(moves)
-    last = route[-<span class="num">1</span>]
-    inside = <span class="num">0</span> &lt;= last[<span class="num">0</span>] &lt; rows <span class="kw">and</span> <span class="num">0</span> &lt;= last[<span class="num">1</span>] &lt; cols
-    <span class="fn">print</span>(<span class="str">f&quot;  最後にいるマス: {last}   迷路の中か: {inside}&quot;</span>)
-    <span class="kw">if</span> <span class="kw">not</span> inside:
-        <span class="fn">print</span>(<span class="str">&quot;  → 迷路の外を指している。このあと cost_map[r][c] でエラーになる&quot;</span>)
-    <span class="fn">print</span>()
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="fn">print</span>(<span class="str">&quot;修正版に、同じ6種類の入力を与えてみる&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="kw">for</span> name, moves <span class="kw">in</span> tests:
-    route, message = <span class="fn">move_to_route_fixed</span>(moves)
-    <span class="kw">if</span> route <span class="kw">is</span> <span class="kw">None</span>:
-        <span class="fn">print</span>(<span class="str">f&quot;入力: {name}（\&quot;{moves}\&quot;）&quot;</span>)
-        <span class="fn">print</span>(<span class="str">f&quot;  → 受けつけない: {message}&quot;</span>)
-    <span class="kw">else</span>:
-        total = <span class="num">0</span>
-        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(route)):
-            r, c = route[i]
-            total = total + cost_map[r][c]
-        <span class="fn">print</span>(<span class="str">f&quot;入力: {name}（\&quot;{moves}\&quot;）&quot;</span>)
-        <span class="fn">print</span>(<span class="str">f&quot;  → OK: {len(route)-1}歩 ／ {total}秒&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">58</span>)
-<span class="fn">print</span>()
-<span class="fn">print</span>(<span class="str">&quot;修正版は、どの入力でもエラーで止まらず、理由を教えてくれる。&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;「わざと変な入力を試す」ことをテストと呼ぶ。作品を提出する前に必ず行う。&quot;</span>)</pre>
-      <div class="concept-box" style="margin-top:0.8rem">
-      <h4>穴埋め（____ を埋めてから実行する）</h4>
-      <table>
-        <tr><th>穴</th><th>ヒント</th><th>候補（1つが正解）</th></tr>
-        <tr><td style="white-space:nowrap"><strong>穴1</strong></td><td>外に出たら、道の代わりに None と理由を返して止める</td><td style="white-space:nowrap">A. <code>continue</code><br>B. <code>return route, &quot;OK&quot;</code><br>C. <code>return None, &quot;迷路の外に出てしまいました&quot;</code></td></tr>
-        <tr><td style="white-space:nowrap"><strong>穴2</strong></td><td>最後のマスがゴールでなければ受けつけない</td><td style="white-space:nowrap">A. <code>route[-1] != goal</code><br>B. <code>route[0] != start</code><br>C. <code>len(route) == 0</code></td></tr>
-      </table>
+      <h4>第14回のねらい</h4>
+      <p style="font-size:0.95rem">作品を仕上げ、展示で「どこでアルゴリズムが動いているか」を説明する準備をする。</p>
+      <h4 style="margin-top:1rem">提出物</h4>
+      <p style="font-size:0.95rem">進み具合スライド1枚（要件を満たせば100点）</p>
       <p style="font-size:0.9rem;color:#888;margin-top:0.6rem">
-        埋めたら保存して実行し、下の実行結果と同じになるか見比べる。ちがえば、どの穴がちがうかを考えて直す（上の「参考」のコードと見比べてもよい）。
-        答えは次回の授業の時刻に、ページのいちばん下の「解答例」に出ます。</p>
+        自由制作の全体の進め方・作品の条件は<a href="session11.html" style="color:#76B900">第11回のページ</a>にあります。</p>
     </div>
-      <p class="run-label">▶ 実行結果</p>
-      <div class="run-capture">
-        <img src="images/a14_ex1_result.png" alt="AL2-14-ex1.py の実行結果。バグのある関数に、6種類の入力を与えてみる / ========================================================== / 入力: ふつうの道（&quot;DRDR&quot;） / 最後にいるマス: (2, 2)   迷路の中か: True /  / 入力: 空の道（&quot;&quot;） / 最後にいるマス: (0, 0)   迷路の中か: True /  / 入力: 迷路の外に出る道（&quot;RRRRR&quot;） / 最後にいるマス: (0, 5)   迷路の中か: False / → 迷路の外を指している。このあと cost_map[r][c] でエラーになる /  / 入力: ゴールに着かない道（&quot;RD&quot;） / 最後にいるマス: (1, 1)   迷路の中か: True /  / 入力: 使えない文字が入った道（&quot;DRQR&quot;） / 最後にいるマス: (1, 2)   迷路の中か: True /  / 入力: 行ったり戻ったりする道（&quot;DDRURD&quot;） / 最後にいるマス: (3, 2)   迷路の中か: False / → 迷路の外を指している。このあと cost_map[r][c] でエラーになる /  / ========================================================== / 修正版に、同じ6種類の入力を与えてみる / ========================================================== / 入力: ふつうの道（&quot;DRDR&quot;） / → OK: 4歩 ／ 4秒 / 入力: 空の道（&quot;&quot;） / → 受けつけない: ゴールに着いていません / 入力: 迷路の外に出る道（&quot;RRRRR&quot;） / → 受けつけない: 迷路の外に出てしまいました / 入力: ゴールに着かない道（&quot;RD&quot;） / → 受けつけない: ゴールに着いていません / 入力: 使えない文字が入った道（&quot;DRQR&quot;） / → 受けつけない: 「Q」は使えない文字です（D/U/R/L だけ使えます） / 入力: 行ったり戻ったりする道（&quot;DDRURD&quot;） / → OK: 6歩 ／ 18秒 / ========================================================== /  / 修正版は、どの入力でもエラーで止まらず、理由を教えてくれる。 / 「わざと変な入力を試す」ことをテストと呼ぶ。作品を提出する前に必ず行う。" width="477" height="868" loading="lazy">
-      </div>
-      <p class="run-note">埋めて実行した結果が、この画像と同じになれば正解です。ちがうときは、どの穴がちがうかを考えて直してください。</p>
-
-      <div class="slide-hint"><span><strong>図のヒント:</strong> 例題1の実行結果から、6種類の入力それぞれについて「バグのある関数の結果」と「修正版の結果」を表にまとめる。あわせて、修正版が「行ったり戻ったりする道」を受けつけている理由を説明する。</span></div>
-    </div>
-
-    <div class="card example">
-      <div class="card-header">
-        <span class="tag tag-example">例題 2</span>
-        <h3>print デバッグでバグの原因をつきとめる</h3>
-      </div>
-      <p>バグをしこんだ貪欲法の関数を、<code>print</code> を入れて追いかけます。
-      どの行で判断がおかしくなっているかを、目で見て確かめます。</p>
-
-<p class="run-label">例題2（参考）── 完成したコード。コメントなしで全体の流れをつかむ。保存するなら <code>AL2-14-ex2-ref.py</code> の名前で</p>
-<pre data-blanks="0"><span class="code-label">Python ── AL2-14-ex2-ref.py</span>
-<span class="kw">import</span> math
-
-places = [
-    (<span class="str">&quot;営業所&quot;</span>, <span class="num">0</span>, <span class="num">0</span>),
-    (<span class="str">&quot;A宅&quot;</span>, <span class="num">3</span>, <span class="num">1</span>),
-    (<span class="str">&quot;B宅&quot;</span>, <span class="num">1</span>, <span class="num">4</span>),
-    (<span class="str">&quot;C宅&quot;</span>, <span class="num">6</span>, <span class="num">2</span>),
-]
-
-n = <span class="fn">len</span>(places)
-distance = []
-<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
-    row = []
-    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-        d = math.sqrt((places[i][<span class="num">1</span>] - places[j][<span class="num">1</span>]) ** <span class="num">2</span> + (places[i][<span class="num">2</span>] - places[j][<span class="num">2</span>]) ** <span class="num">2</span>)
-        row.append(<span class="fn">round</span>(d, <span class="num">2</span>))
-    distance.append(row)
-
-<span class="fn">print</span>(<span class="str">&quot;距離の表&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;      &quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">f&quot;{j:&gt;8}&quot;</span> <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n)))
-<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
-    <span class="fn">print</span>(<span class="str">f&quot;  {i}   &quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">f&quot;{distance[i][j]:&gt;8}&quot;</span> <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n)))
-<span class="fn">print</span>()
-
-<span class="kw">def</span> <span class="fn">greedy_buggy</span>():
-    <span class="str">&quot;&quot;&quot;貪欲法でルートを作る（バグあり）&quot;&quot;&quot;</span>
-    visited = [<span class="num">0</span>]
-    here = <span class="num">0</span>
-    <span class="kw">while</span> <span class="fn">len</span>(visited) &lt; n:
-        nearest = <span class="num">0</span>
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-            <span class="kw">if</span> j <span class="kw">in</span> visited:
-                <span class="kw">continue</span>
-            <span class="kw">if</span> distance[here][j] &lt; distance[here][nearest]:
-                nearest = j
-        visited.append(nearest)
-        here = nearest
-    <span class="kw">return</span> visited
-
-<span class="kw">def</span> <span class="fn">greedy_with_print</span>():
-    <span class="str">&quot;&quot;&quot;同じ関数に print を入れて、中で何が起きているかを見る&quot;&quot;&quot;</span>
-    visited = [<span class="num">0</span>]
-    here = <span class="num">0</span>
-    <span class="kw">while</span> <span class="fn">len</span>(visited) &lt; n:
-        nearest = <span class="num">0</span>
-        <span class="fn">print</span>(<span class="str">f&quot;  [ここまで] visited={visited}  here={here}  nearest の初期値={nearest}&quot;</span>)
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-            <span class="kw">if</span> j <span class="kw">in</span> visited:
-                <span class="fn">print</span>(<span class="str">f&quot;      j={j} はすでに訪問済み → とばす&quot;</span>)
-                <span class="kw">continue</span>
-            <span class="fn">print</span>(<span class="str">f&quot;      j={j}: distance[{here}][{j}]={distance[here][j]}&quot;</span>
-                  <span class="str">f&quot;  vs  distance[{here}][{nearest}]={distance[here][nearest]}&quot;</span>)
-            <span class="kw">if</span> distance[here][j] &lt; distance[here][nearest]:
-                nearest = j
-                <span class="fn">print</span>(<span class="str">f&quot;        → nearest を {j} に更新&quot;</span>)
-        <span class="fn">print</span>(<span class="str">f&quot;  [結果] nearest={nearest} を訪問する&quot;</span>)
-        <span class="fn">print</span>()
-        visited.append(nearest)
-        here = nearest
-    <span class="kw">return</span> visited
-
-<span class="kw">def</span> <span class="fn">greedy_fixed</span>():
-    <span class="str">&quot;&quot;&quot;修正版: nearest の初期値を None にして、最初の1件で必ず更新されるようにする&quot;&quot;&quot;</span>
-    visited = [<span class="num">0</span>]
-    here = <span class="num">0</span>
-    <span class="kw">while</span> <span class="fn">len</span>(visited) &lt; n:
-        nearest = <span class="kw">None</span>
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-            <span class="kw">if</span> j <span class="kw">in</span> visited:
-                <span class="kw">continue</span>
-            <span class="kw">if</span> nearest <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> distance[here][j] &lt; distance[here][nearest]:
-                nearest = j
-        visited.append(nearest)
-        here = nearest
-    <span class="kw">return</span> visited
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">print</span>(<span class="str">&quot;バグのある関数の結果&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-result = <span class="fn">greedy_buggy</span>()
-<span class="fn">print</span>(<span class="str">&quot;  訪問した順番:&quot;</span>, result)
-
-<span class="fn">print</span>(<span class="str">&quot;  同じ場所が2回入っていないか:&quot;</span>, <span class="fn">len</span>(result) != <span class="fn">len</span>(<span class="fn">set</span>(result)))
-<span class="fn">print</span>()
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">print</span>(<span class="str">&quot;print を入れて、中で何が起きているかを見る&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">greedy_with_print</span>()
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">print</span>(<span class="str">&quot;修正版の結果&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-result = <span class="fn">greedy_fixed</span>()
-<span class="fn">print</span>(<span class="str">&quot;  訪問した順番:&quot;</span>, result)
-names = [places[i][<span class="num">0</span>] <span class="kw">for</span> i <span class="kw">in</span> result]
-<span class="fn">print</span>(<span class="str">&quot;  ルート:&quot;</span>, <span class="str">&quot; → &quot;</span>.join(names) + <span class="str">&quot; → &quot;</span> + places[<span class="num">0</span>][<span class="num">0</span>])
-<span class="fn">print</span>()
-<span class="fn">print</span>(<span class="str">&quot;print を入れると、どの行で判断がおかしくなったかが目で見える。&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;バグが直ったら、入れた print は消す。&quot;</span>)</pre>
-      <p class="run-label">▶ 実行結果</p>
-      <div class="run-capture">
-        <img src="images/a14_ex2-ref_result.png" alt="AL2-14-ex2-ref.py の実行結果。距離の表 / 0       1       2       3 / 0        0.0    3.16    4.12    6.32 / 1       3.16     0.0    3.61    3.16 / 2       4.12    3.61     0.0    5.39 / 3       6.32    3.16    5.39     0.0 /  / ============================================================== / バグのある関数の結果 / ============================================================== / 訪問した順番: [0, 0, 0, 0] / 同じ場所が2回入っていないか: True /  / ============================================================== / print を入れて、中で何が起きているかを見る / ============================================================== / [ここまで] visited=[0]  here=0  nearest の初期値=0 / j=0 はすでに訪問済み → とばす / j=1: distance[0][1]=3.16  vs  distance[0][0]=0.0 / j=2: distance[0][2]=4.12  vs  distance[0][0]=0.0 / j=3: distance[0][3]=6.32  vs  distance[0][0]=0.0 / [結果] nearest=0 を訪問する /  / [ここまで] visited=[0, 0]  here=0  nearest の初期値=0 / j=0 はすでに訪問済み → とばす / j=1: distance[0][1]=3.16  vs  distance[0][0]=0.0 / j=2: distance[0][2]=4.12  vs  distance[0][0]=0.0 / j=3: distance[0][3]=6.32  vs  distance[0][0]=0.0 / [結果] nearest=0 を訪問する /  / [ここまで] visited=[0, 0, 0]  here=0  nearest の初期値=0 / j=0 はすでに訪問済み → とばす / j=1: distance[0][1]=3.16  vs  distance[0][0]=0.0 / j=2: distance[0][2]=4.12  vs  distance[0][0]=0.0 / j=3: distance[0][3]=6.32  vs  distance[0][0]=0.0 / [結果] nearest=0 を訪問する /  / ============================================================== / 修正版の結果 / ============================================================== / 訪問した順番: [0, 1, 3, 2] / ルート: 営業所 → A宅 → C宅 → B宅 → 営業所 /  / print を入れると、どの行で判断がおかしくなったかが目で見える。 / バグが直ったら、入れた print は消す。" width="494" height="948" loading="lazy">
-      </div>
-      <p class="run-note">バグのある関数は <code>[0, 0, 0, 0]</code> という結果を返し、同じ場所を4回訪れています。<code>print</code> を入れた結果を見ると、原因がはっきり分かります。<code>nearest</code> の初期値が <code>0</code> になっており、<code>distance[0][0]</code> は<strong>0.0</strong>なので、どの都市と比べても「0.0より小さい」ことがなく、<code>nearest</code> が一度も更新されません。修正版では初期値を <code>None</code> にして、最初の1件で必ず更新されるようにしています。</p>
-<p class="run-label" style="margin-top:1.8rem">例題2（実践）── 参考と同じ方法を<strong>別のデータ</strong>で。要の行が ____ になっているので、コメントを読みながら埋めて、<code>AL2-14-ex2.py</code> の名前で保存して実行する</p>
-<pre data-blanks="2"><span class="code-label">Python ── AL2-14-ex2.py</span>
-<span class="cmt"># print デバッグ: プログラムの途中に print を入れて、変数の中身を目で見る</span>
-<span class="cmt"># ここでは「貪欲法で配達ルートを作る関数」にバグを1つしこんである。</span>
-<span class="kw">import</span> math
-
-places = [
-    (<span class="str">&quot;営業所&quot;</span>, <span class="num">0</span>, <span class="num">0</span>),
-    (<span class="str">&quot;A宅&quot;</span>, <span class="num">2</span>, <span class="num">5</span>),
-    (<span class="str">&quot;B宅&quot;</span>, <span class="num">5</span>, <span class="num">2</span>),
-    (<span class="str">&quot;C宅&quot;</span>, <span class="num">4</span>, <span class="num">6</span>),
-]
-
-n = <span class="fn">len</span>(places)
-distance = []
-<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
-    row = []
-    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-        d = math.sqrt((places[i][<span class="num">1</span>] - places[j][<span class="num">1</span>]) ** <span class="num">2</span> + (places[i][<span class="num">2</span>] - places[j][<span class="num">2</span>]) ** <span class="num">2</span>)
-        row.append(<span class="fn">round</span>(d, <span class="num">2</span>))
-    distance.append(row)
-
-<span class="fn">print</span>(<span class="str">&quot;距離の表&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;      &quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">f&quot;{j:&gt;8}&quot;</span> <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n)))
-<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
-    <span class="fn">print</span>(<span class="str">f&quot;  {i}   &quot;</span> + <span class="str">&quot;&quot;</span>.join(<span class="str">f&quot;{distance[i][j]:&gt;8}&quot;</span> <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n)))
-<span class="fn">print</span>()
-
-
-<span class="kw">def</span> <span class="fn">greedy_buggy</span>():
-    <span class="str">&quot;&quot;&quot;貪欲法でルートを作る（バグあり）&quot;&quot;&quot;</span>
-    visited = [<span class="num">0</span>]
-    here = <span class="num">0</span>
-    <span class="kw">while</span> <span class="fn">len</span>(visited) &lt; n:
-        nearest = <span class="num">0</span>                       <span class="cmt"># ← ここがバグ。0番はすでに訪問済みなのに初期値にしている</span>
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-            <span class="kw">if</span> j <span class="kw">in</span> visited:
-                <span class="kw">continue</span>
-            <span class="kw">if</span> distance[here][j] &lt; distance[here][nearest]:
-                nearest = j
-        visited.append(nearest)
-        here = nearest
-    <span class="kw">return</span> visited
-
-
-<span class="kw">def</span> <span class="fn">greedy_with_print</span>():
-    <span class="str">&quot;&quot;&quot;同じ関数に print を入れて、中で何が起きているかを見る&quot;&quot;&quot;</span>
-    visited = [<span class="num">0</span>]
-    here = <span class="num">0</span>
-    <span class="kw">while</span> <span class="fn">len</span>(visited) &lt; n:
-        nearest = <span class="num">0</span>
-        <span class="fn">print</span>(<span class="str">f&quot;  [ここまで] visited={visited}  here={here}  nearest の初期値={nearest}&quot;</span>)
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-            <span class="kw">if</span> j <span class="kw">in</span> visited:
-                <span class="fn">print</span>(<span class="str">f&quot;      j={j} はすでに訪問済み → とばす&quot;</span>)
-                <span class="kw">continue</span>
-            <span class="fn">print</span>(<span class="str">f&quot;      j={j}: distance[{here}][{j}]={distance[here][j]}&quot;</span>
-                  <span class="str">f&quot;  vs  distance[{here}][{nearest}]={distance[here][nearest]}&quot;</span>)
-            <span class="kw">if</span> distance[here][j] &lt; distance[here][nearest]:
-                nearest = j
-                <span class="fn">print</span>(<span class="str">f&quot;        → nearest を {j} に更新&quot;</span>)
-        <span class="fn">print</span>(<span class="str">f&quot;  [結果] nearest={nearest} を訪問する&quot;</span>)
-        <span class="fn">print</span>()
-        visited.append(nearest)
-        here = nearest
-    <span class="kw">return</span> visited
-
-
-<span class="kw">def</span> <span class="fn">greedy_fixed</span>():
-    <span class="str">&quot;&quot;&quot;修正版: nearest の初期値を None にして、最初の1件で必ず更新されるようにする&quot;&quot;&quot;</span>
-    visited = [<span class="num">0</span>]
-    here = <span class="num">0</span>
-    <span class="kw">while</span> <span class="fn">len</span>(visited) &lt; n:
-        <span class="blank">____</span>      <span class="cmt"># ← 穴1</span>
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(n):
-            <span class="kw">if</span> j <span class="kw">in</span> visited:
-                <span class="kw">continue</span>
-            <span class="kw">if</span> <span class="blank">____</span>:      <span class="cmt"># ← 穴2</span>
-                nearest = j
-        visited.append(nearest)
-        here = nearest
-    <span class="kw">return</span> visited
-
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">print</span>(<span class="str">&quot;バグのある関数の結果&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-result = <span class="fn">greedy_buggy</span>()
-<span class="fn">print</span>(<span class="str">&quot;  訪問した順番:&quot;</span>, result)
-<span class="cmt"># set() は同じものを1つにまとめる。もとの数と減っていれば、同じ場所が2回入っている</span>
-<span class="fn">print</span>(<span class="str">&quot;  同じ場所が2回入っていないか:&quot;</span>, <span class="fn">len</span>(result) != <span class="fn">len</span>(<span class="fn">set</span>(result)))
-<span class="fn">print</span>()
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">print</span>(<span class="str">&quot;print を入れて、中で何が起きているかを見る&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">greedy_with_print</span>()
-
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-<span class="fn">print</span>(<span class="str">&quot;修正版の結果&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;=&quot;</span> * <span class="num">62</span>)
-result = <span class="fn">greedy_fixed</span>()
-<span class="fn">print</span>(<span class="str">&quot;  訪問した順番:&quot;</span>, result)
-names = [places[i][<span class="num">0</span>] <span class="kw">for</span> i <span class="kw">in</span> result]
-<span class="fn">print</span>(<span class="str">&quot;  ルート:&quot;</span>, <span class="str">&quot; → &quot;</span>.join(names) + <span class="str">&quot; → &quot;</span> + places[<span class="num">0</span>][<span class="num">0</span>])
-<span class="fn">print</span>()
-<span class="fn">print</span>(<span class="str">&quot;print を入れると、どの行で判断がおかしくなったかが目で見える。&quot;</span>)
-<span class="fn">print</span>(<span class="str">&quot;バグが直ったら、入れた print は消す。&quot;</span>)</pre>
-      <div class="concept-box" style="margin-top:0.8rem">
-      <h4>穴埋め（____ を埋めてから実行する）</h4>
-      <table>
-        <tr><th>穴</th><th>ヒント</th><th>候補（1つが正解）</th></tr>
-        <tr><td style="white-space:nowrap"><strong>穴1</strong></td><td>バグ修正: 最初は「まだ候補なし」にして、最初の未訪問の家で必ず更新されるようにする</td><td style="white-space:nowrap">A. <code>nearest = None</code><br>B. <code>nearest = here</code><br>C. <code>nearest = 0</code></td></tr>
-        <tr><td style="white-space:nowrap"><strong>穴2</strong></td><td>候補がまだ無いか、より近いときに更新する</td><td style="white-space:nowrap">A. <code>distance[here][j] &lt; distance[here][nearest]</code><br>B. <code>nearest is None or distance[here][j] &lt; distance[here][nearest]</code><br>C. <code>nearest is None</code></td></tr>
-      </table>
-      <p style="font-size:0.9rem;color:#888;margin-top:0.6rem">
-        埋めたら保存して実行し、下の実行結果と同じになるか見比べる。ちがえば、どの穴がちがうかを考えて直す（上の「参考」のコードと見比べてもよい）。
-        答えは次回の授業の時刻に、ページのいちばん下の「解答例」に出ます。</p>
-    </div>
-      <p class="run-label">▶ 実行結果</p>
-      <div class="run-capture">
-        <img src="images/a14_ex2_result.png" alt="AL2-14-ex2.py の実行結果。距離の表 / 0       1       2       3 / 0        0.0    5.39    5.39    7.21 / 1       5.39     0.0    4.24    2.24 / 2       5.39    4.24     0.0    4.12 / 3       7.21    2.24    4.12     0.0 /  / ============================================================== / バグのある関数の結果 / ============================================================== / 訪問した順番: [0, 0, 0, 0] / 同じ場所が2回入っていないか: True /  / ============================================================== / print を入れて、中で何が起きているかを見る / ============================================================== / [ここまで] visited=[0]  here=0  nearest の初期値=0 / j=0 はすでに訪問済み → とばす / j=1: distance[0][1]=5.39  vs  distance[0][0]=0.0 / j=2: distance[0][2]=5.39  vs  distance[0][0]=0.0 / j=3: distance[0][3]=7.21  vs  distance[0][0]=0.0 / [結果] nearest=0 を訪問する /  / [ここまで] visited=[0, 0]  here=0  nearest の初期値=0 / j=0 はすでに訪問済み → とばす / j=1: distance[0][1]=5.39  vs  distance[0][0]=0.0 / j=2: distance[0][2]=5.39  vs  distance[0][0]=0.0 / j=3: distance[0][3]=7.21  vs  distance[0][0]=0.0 / [結果] nearest=0 を訪問する /  / [ここまで] visited=[0, 0, 0]  here=0  nearest の初期値=0 / j=0 はすでに訪問済み → とばす / j=1: distance[0][1]=5.39  vs  distance[0][0]=0.0 / j=2: distance[0][2]=5.39  vs  distance[0][0]=0.0 / j=3: distance[0][3]=7.21  vs  distance[0][0]=0.0 / [結果] nearest=0 を訪問する /  / ============================================================== / 修正版の結果 / ============================================================== / 訪問した順番: [0, 1, 3, 2] / ルート: 営業所 → A宅 → C宅 → B宅 → 営業所 /  / print を入れると、どの行で判断がおかしくなったかが目で見える。 / バグが直ったら、入れた print は消す。" width="494" height="948" loading="lazy">
-      </div>
-      <p class="run-note">埋めて実行した結果が、この画像と同じになれば正解です。ちがうときは、どの穴がちがうかを考えて直してください。</p>
-    </div>
-  </div>
-</section>
-
-<section id="sec-slides">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-num" style="background:#76B900">3</div>
-      <h2>標準課題: アルゴリズムの仕組みを図で説明する</h2>
-    </div>
-    <p style="margin-bottom:1.5rem">
-      第14回のGoogleスライドを新しく作り、見出しを「第14回: テスト入力と結果」にしてください。
-      その回のアルゴリズムの仕組みを、<strong>コード上の変数や自分で決めた数値を用いて図で説明</strong>します。
-      枚数は自由です（1枚に収まらなければ分けてかまいません）。
-    </p>
-
-      <div class="note-warn">
-        <strong>毎回同じ4つの約束</strong>
-        <ol style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.9">
-          <li>例題を自分で決めた数値で動かし、アルゴリズムの仕組みをコード上の変数や数値を用いて図形で説明する</li>
-          <li>画像の貼り付けは不可（図形・矢印・テキストボックスで描く。クリックすると1つずつ選べる状態）</li>
-          <li>図の中に自分の数値を入れる</li>
-          <li>文章は1枚につき1〜2行まで</li>
-        </ol>
-      </div>
-
-    <div class="card standard">
-      <div class="card-header">
-        <span class="tag tag-standard">標準課題</span>
-        <h3>テスト入力と結果を図形で描く</h3>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">1. 自分の数値を決めて、例題を動かす</p>
-        <p style="font-size:0.95rem"><code>AL2-14-ex1.py</code> を開き、<code>tests</code> の一覧に、自分で考えた<strong>4種類の入力</strong>（ふつう／空／範囲の外／使えない文字）を足す。
-        保存して実行し、実行結果をそのまま残しておく（あとで図と見比べる）。</p>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">2. 実行結果を見ながら、図形で描く</p>
-        <p style="font-size:0.95rem">自分の4つの入力と、<strong>バグあり</strong>・<strong>直したあと</strong>それぞれの結果を表か箱で描く。エラーや変な動きになったものに印を付ける。</p>
-
-        <p class="step-title" style="margin-top:0.8rem">図に必ず入れる3つ</p>
-        <ol>
-          <li>自分で決めた4種類の入力</li>
-          <li>バグあり／直したあと、それぞれの結果</li>
-          <li>エラーや変な動きになったものの印と、原因を一言</li>
-        </ol>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">3. 文章を1〜2行だけ書く</p>
-        <p style="font-size:0.95rem">図から分かることを、自分の数値を使って1〜2行で書く。
-        「自分の数値では○○が△△になった」の形。</p>
-      </div>
-      <div class="concept-box" style="margin-top:1rem">
-        <h4>課題要件（満点の条件）</h4>
-        <p style="font-size:0.95rem;margin:0">8つの結果（4入力×2）が実行結果と一致する</p>
-      </div>
-    </div>
-
-    <div class="concept-box">
-      <h4>Googleスライドでの図の描き方</h4>
-      <table>
-        <tr><th>描きたいもの</th><th>やり方</th></tr>
-        <tr><td>マス目・箱・丸</td><td><strong>挿入 → 図形 → 図形</strong> から四角や丸を置く。Ctrl+D（Mac は Command+D）で複製すると速い</td></tr>
-        <tr><td>矢印・線</td><td><strong>挿入 → 線 → 矢印</strong>。図形の端にくっつけると、動かしてもついてくる</td></tr>
-        <tr><td>数値・文字</td><td><strong>挿入 → テキストボックス</strong>。図形をダブルクリックして中に直接書いてもよい</td></tr>
-        <tr><td>色分け</td><td>図形を選んで、ツールバーの<strong>塗りつぶしの色</strong>・<strong>枠線の色</strong></td></tr>
-        <tr><td>木（枝分かれ）</td><td>上に1つ箱を置き、下の段に箱を並べて矢印でつなぐ。段ごとに横にそろえる</td></tr>
-      </table>
-      <p style="font-size:0.9rem;color:#888;margin-top:0.6rem">
-        授業ページの図のスクリーンショット、AIが作った画像、手描きの写真は<strong>すべて不可</strong>です。
-        図形で描いたものだけを受けつけます。
-      </p>
-    </div>
-  </div>
-</section>
-
-<section id="sec-advanced">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-num" style="background:#FFB800">4</div>
-      <h2>発展課題（30点・任意）: 作品4「自由テーマ」</h2>
-    </div>
-    <p style="margin-bottom:1.5rem">
-      発展課題は<strong>やらなくてもよい</strong>課題です（標準課題だけで各回70点）。
-      作り方の細かい説明はしません。
-      到達点を満たすものを、自分で調べて作ってください。
-    </p>
-
-    <div class="card" style="border-left:4px solid #FFB800">
-      <div class="card-header">
-        <span class="tag tag-advanced">作品4</span>
-        <h3>自由テーマ（第11〜15回で育てる）</h3>
-      </div>
-      <table>
-        <tr><th>使うアルゴリズム</th><td>後期に学んだアルゴリズムのうち1つ以上</td></tr>
-        <tr><th>自分のデータ</th><td>自分のテーマに合わせたデータ（時間割・買い物・ゲームの盤面など）</td></tr>
-        <tr><th>答え合わせ</th><td>使ったアルゴリズムの回の例題に同じデータを入れて実行し、答えが一致することを確かめる</td></tr>
-      </table>
-      <div class="setup-step" style="margin-top:1rem">
-        <p class="step-title">完成したときに画面でできること</p>
-        <ol>
-          <li>入力を画面で変えられる</li>
-          <li>結果を図で表示する</li>
-          <li>アルゴリズムを使わない場合（適当に選んだ場合）と比べて、どれだけ良いかを表示する</li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="card advanced">
-      <div class="card-header">
-        <span class="tag tag-advanced">今回の到達点（30点）</span>
-        <h3>変な入力で落ちず、例題と同じ答えになる</h3>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">満たすこと（3つとも必要）</p>
-        <ol>
-          <li>空・範囲の外・形がちがう入力を入れても、<strong>エラー画面ではなく説明の文</strong>が出る（第14回の4種類のテスト）</li>
-          <li>同じデータを使ったアルゴリズムの回の例題に入れて実行し、答えが<strong>一致</strong>する</li>
-          <li>4種類のテスト入力と結果の表がスライドにある</li>
-        </ol>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">発展課題のスライドに貼るもの</p>
-        <p style="font-size:0.95rem">説明の文が出ている画面のスクリーンショットと、一致した2つの数値を並べたもの。文章は1〜2行まで。
-        見出しは「第14回 発展: 自由テーマ」にする。</p>
-      </div>
-      <div class="concept-box" style="margin-top:1rem">
-        <h4>30点になる条件</h4>
-        <p style="font-size:0.95rem;margin:0">3つをすべて満たし、<code>app.py</code> とスライドが締切までに提出されている。
-        1つでも欠けていれば0点（部分点はありません）。</p>
-      </div>
-    </div>
-
-    <p style="font-size:0.9rem;color:#888">
-      Gradio の入れ方と最小のアプリは<a href="session01.html#sec-advanced" style="color:#FFB800">第1回のページ</a>にあります。</p>
-  </div>
-</section>
-
-<section id="sec-submit">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-num" style="background:#FFB800">5</div>
-      <h2>提出と評価</h2>
-    </div>
-    <div class="card" style="border-left:4px solid #FFB800">
-      <div class="card-header">
-        <span class="tag tag-advanced">提出まとめ</span>
-        <h3>提出のしかた</h3>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">標準課題（毎回）</p>
-        <ol>
-          <li>第14回のGoogleスライドを新しく作る（ファイル名は「AL2 第14回 学籍番号 名前」）</li>
-          <li><strong>ファイル → ダウンロード → PDFドキュメント</strong> でPDFに書き出す</li>
-          <li>ManabaにPDFを提出する</li>
-        </ol>
-      </div>
-      <div class="setup-step">
-        <p class="step-title">発展課題（取り組んだ回）</p>
-        <ol>
-          <li>発展課題のスライドは、標準課題とは<strong>別ファイル</strong>として作成し、PDFに書き出す</li>
-          <li>PDFといっしょに <code>app.py</code> をManabaに添付する</li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="concept-box" style="margin-top:1.5rem">
-      <h4>配点（毎回100点。成績は15回の平均）</h4>
-      <table>
-        <tr><th>課題</th><th>点</th><th>条件</th></tr>
-        <tr><td>標準課題</td><td>70点</td><td>〆切までに提出し、課題要件を満たしている場合。遅れた場合や、要件を満たしていない場合は減点</td></tr>
-        <tr><td rowspan="2">発展課題</td><td>30点</td><td>「今回の到達点」の3つをすべて満たし、<code>app.py</code> とスライドが締切までに提出されている</td></tr>
-        <tr><td>0点</td><td>1つでも欠けている。部分点はありません</td></tr>
-      </table>
-      <table style="margin-top:0.8rem">
-        <tr><th>ねらう評価</th><th>必要なこと</th></tr>
-        <tr><td>70点以上</td><td>標準課題を毎回満点にする。これだけで届く</td></tr>
-      </table>
-    </div>
-
-    <div class="concept-box">
-      <h4>減点になる例</h4>
-      <table>
-        <tr><th>減点になる例</th><th>どう直すか</th></tr>
-        <tr><td>授業ページの図やAIの画像を貼る</td><td>同じ内容でよいので、図形を自分で並べて描く</td></tr>
-        <tr><td>例題の数値のまま描いている</td><td>自分の数値に書き換えて実行し直し、図の数値も差し替える</td></tr>
-        <tr><td>図の数値と実行結果が合っていない</td><td>実行結果を横に置いて、1つずつ見比べる</td></tr>
-        <tr><td>文章が3行以上ある</td><td>図で伝え、文章は「自分の数値では○○が△△になった」の1〜2行にする</td></tr>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ANSWERS ============ -->
-<section style="background:#0A0A0A" id="answers-section" data-release="2027-01-13T14:40">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-num" style="background:#616161">解</div>
-      <h2>解答例</h2>
-    </div>
-
-    <div id="answers-encrypted" data-cipher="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"></div>
-
   </div>
 </section>
 <footer>
   <div class="container">
-    アルゴリズム論及び演習II ── 第14回 実践的課題（2）仕上げとレポート作成
+    アルゴリズム論及び演習II ── 第14回 自由制作（4）仕上げと展示の準備
   </div>
 </footer>
 
@@ -1147,6 +276,26 @@ document.querySelectorAll('pre').forEach(function(pre) {
   });
   pre.appendChild(btn);
 });
+
+// コードをすべて閉じる／開くボタン（コードの箱があるページだけ）
+(function() {
+  var folds = document.querySelectorAll('details.code-fold');
+  if (folds.length === 0) return;
+  var btn = document.createElement('button');
+  btn.className = 'fold-all-btn';
+  function update() {
+    var anyOpen = Array.prototype.some.call(folds, function(d) { return d.open; });
+    btn.textContent = anyOpen ? 'コードをすべて閉じる' : 'コードをすべて開く';
+  }
+  btn.addEventListener('click', function() {
+    var anyOpen = Array.prototype.some.call(folds, function(d) { return d.open; });
+    folds.forEach(function(d) { d.open = !anyOpen; });
+    update();
+  });
+  folds.forEach(function(d) { d.addEventListener('toggle', update); });
+  update();
+  document.body.appendChild(btn);
+})();
 </script>
 
 </body>

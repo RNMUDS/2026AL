@@ -1,137 +1,240 @@
-# 巡回セールスマン問題を4つの方法で解いて比べる
-import math
-import time
-from itertools import permutations
+# 第11回 ひな形1: マス目の地図で、クリックした所までの最短の道を描く
+# 幅優先探索（第2回）とダイクストラ法（第5〜7回）を、キー 1 と 2 で切り替えて比べられる。
+#
+# 使い方（窓の中）
+#   左クリック : 行き先を決める（そこまでの道を描く）
+#   右クリック : 壁を置く / 消す
+#   1 / 2      : 幅優先探索 / ダイクストラ法 に切り替える
+#   Esc        : 終わる
+#
+# ★ が付いた部分を自分のテーマに書き換えて、作品の出発点にする。
+# bfs と dijkstra（アルゴリズムの本体）は書き換えずに読み、展示で「ここで計算している」と指せるようにする。
+#   例: 地図を自分の職場や店の間取りにする、記号と時間を増やす、ロボットが最短の道で動くようにする
+import heapq
+import os
+from collections import deque
 
-cities = [
-    ("学校", 4, 3), ("郵便局", 11, 2), ("図書館", 15, 8), ("カフェ", 8, 13),
-    ("公園", 2, 10), ("駅", 18, 5), ("病院", 13, 14), ("書店", 9, 6),
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")   # pygame のあいさつ文を出さない
+import pygame  # noqa: E402
+
+# ★ 窓のいちばん上に出る題名
+TITLE = "倉庫の搬送ロボット: 最短の道をさがす"
+
+# ★ 倉庫の地図。1文字が1マス。S = ロボットの待機場所、G = 最初の行き先（荷物の棚）
+#   . = 通路、~ = 混雑エリア（人が作業中）、^ = 荷おろし場（台車が多い）、# = 棚（通れない）
+#   通るのにかかる時間は下の COST で決める
+MAP = [
+    "S....~~~......",
+    ".##..~~~.###..",
+    ".#...^^^...#..",
+    ".#.###^#####..",
+    "...#.......~~.",
+    ".###.####..~~.",
+    ".....#..#....G",
 ]
 
-n = len(cities)
-INF = float("inf")
+# ★ 記号ごとに、そのマスに入るのにかかる時間（秒）。None は通れない
+COST = {".": 1, "~": 3, "^": 5, "S": 1, "G": 1, "#": None}
 
-distance = []
-for i in range(n):
-    row = []
-    for j in range(n):
-        d = math.sqrt((cities[i][1] - cities[j][1]) ** 2 + (cities[i][2] - cities[j][2]) ** 2)
-        row.append(d)
-    distance.append(row)
+# ★ 記号ごとの色 (赤, 緑, 青)
+COLOR = {".": (52, 56, 70), "~": (40, 90, 150), "^": (120, 90, 50),
+         "S": (52, 56, 70), "G": (52, 56, 70), "#": (18, 18, 22)}
 
-
-def pad(text, width):
-    """全角文字を2文字ぶんとして数え、右側に空白を足して表示の幅をそろえる"""
-    length = 0
-    for ch in text:
-        if ord(ch) > 0x2000:
-            length = length + 2
-        else:
-            length = length + 1
-    return text + " " * (width - length)
+CELL = 48           # 1マスの大きさ（ピクセル）
+STEPS = [(1, 0), (-1, 0), (0, 1), (0, -1)]   # 右・左・下・上 に1マス動く
 
 
-def brute_force():
-    """全探索: すべての順番を試して、いちばん短いものを返す"""
-    best = None
-    for order in permutations(range(1, n)):
-        total = 0.0
-        here = 0
-        for city in order:
-            total = total + distance[here][city]
-            here = city
-        total = total + distance[here][0]
-        if best is None or total < best:
-            best = total
-    return best
+def find(grid, mark):
+    """grid の中で mark の文字がある (行, 列) を返す。"""
+    for r, row in enumerate(grid):
+        if mark in row:
+            return (r, row.index(mark))
+    raise SystemExit(f"MAP に {mark} がない。スタート S と行き先 G を1つずつ書こう")
 
 
-def greedy_from(start):
-    """start を出発点にして、貪欲法でルートを作る"""
-    visited = [start]
-    total = 0.0
-    here = start
-    while len(visited) < n:
-        nearest = None
-        for j in range(n):
-            if j in visited:
-                continue
-            if nearest is None or distance[here][j] < distance[here][nearest]:
-                nearest = j
-        total = total + distance[here][nearest]
-        visited.append(nearest)
-        here = nearest
-    return total + distance[here][start]
+def neighbors(grid, pos):
+    """pos から上下左右に動ける (行, 列) を順に返す。壁と地図の外は飛ばす。"""
+    r, c = pos
+    for dr, dc in STEPS:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and COST[grid[nr][nc]] is not None:
+            yield (nr, nc)
 
 
-def greedy():
-    """貪欲法（出発点は0番の都市に固定）"""
-    return greedy_from(0)
+def bfs(grid, start, goal):
+    """幅優先探索（第2回）: マスの数がいちばん少ない道。(道, 調べたマスの数) を返す。"""
+    came_from = {start: None}
+    queue = deque([start])
+    done = set()                        # キューから取り出して調べたマス（ダイクストラ法と同じ数え方）
+    while queue:
+        pos = queue.popleft()
+        done.add(pos)
+        if pos == goal:
+            break
+        for nxt in neighbors(grid, pos):
+            if nxt not in came_from:
+                came_from[nxt] = pos
+                queue.append(nxt)
+    return path_to(came_from, goal), len(done)
 
 
-def greedy_all_starts():
-    """すべての都市を出発点にして貪欲法を試し、いちばん良い答えを選ぶ"""
-    best = None
-    for start in range(n):
-        value = greedy_from(start)
-        if best is None or value < best:
-            best = value
-    return best
-
-
-def bit_dp():
-    """動的計画法（bitDP）: 「回った集合」と「いまいる都市」で表を作り、最適解を求める"""
-    full = (1 << n) - 1
-    best = []
-    for visited in range(1 << n):
-        best.append([INF] * n)
-    best[1][0] = 0.0
-    for visited in range(1 << n):
-        for here in range(n):
-            if best[visited][here] == INF:
-                continue
-            for nxt in range(n):
-                if visited & (1 << nxt):
-                    continue
-                new_length = best[visited][here] + distance[here][nxt]
-                if new_length < best[visited | (1 << nxt)][nxt]:
-                    best[visited | (1 << nxt)][nxt] = new_length
-    answer = INF
-    for here in range(n):
-        if best[full][here] == INF:
+def dijkstra(grid, start, goal):
+    """ダイクストラ法（第6回）: かかる時間の合計がいちばん少ない道。(道, 調べたマスの数) を返す。"""
+    came_from = {start: None}
+    best = {start: 0}
+    heap = [(0, start)]
+    done = set()
+    while heap:
+        time_so_far, pos = heapq.heappop(heap)
+        if pos in done:
             continue
-        answer = min(answer, best[full][here] + distance[here][0])
-    return answer
+        done.add(pos)
+        if pos == goal:
+            break
+        for nxt in neighbors(grid, pos):
+            new_time = time_so_far + COST[grid[nxt[0]][nxt[1]]]
+            if new_time < best.get(nxt, float("inf")):
+                best[nxt] = new_time
+                came_from[nxt] = pos
+                heapq.heappush(heap, (new_time, nxt))
+    return path_to(came_from, goal), len(done)
 
 
-methods = [
-    ("全探索", brute_force, "必ず最適"),
-    ("貪欲法", greedy, "最適とはかぎらない"),
-    ("貪欲法(全出発点)", greedy_all_starts, "最適とはかぎらない"),
-    ("bitDP", bit_dp, "必ず最適"),
-]
+def path_to(came_from, goal):
+    """came_from（どこから来たかのメモ）を goal から逆にたどって、道のリストにする。"""
+    if goal not in came_from:
+        return []                       # たどり着けない
+    path = [goal]
+    while came_from[path[-1]] is not None:
+        path.append(came_from[path[-1]])
+    return path[::-1]
 
-results = []
-for name, function, note in methods:
-    began = time.time()
-    value = function()
-    elapsed = time.time() - began
-    results.append((name, value, elapsed, note))
 
-best_value = None
-for name, value, elapsed, note in results:
-    if best_value is None or value < best_value:
-        best_value = value
+def total_time(grid, path):
+    """道を通るのにかかる時間の合計（スタートのマスは数えない）。"""
+    return sum(COST[grid[r][c]] for r, c in path[1:])
 
-print(f"{n}都市の巡回セールスマン問題を4つの方法で解く")
-print("-" * 72)
-print("方法                    答え  最適との差          時間   性質")
-for name, value, elapsed, note in results:
-    print(pad(name, 20)
-          + f"{round(value, 1):>8}"
-          + f"{round(value - best_value, 1):>12}"
-          + f"{elapsed:>12.6f}秒   " + note)
-print("-" * 72)
-print()
-print("貪欲法は出発点を全部試すだけで、答えが最適に近づく。")
-print("それでも全探索や bitDP より圧倒的に速い。")
+
+ALGORITHMS = {"1": ("幅優先探索", bfs), "2": ("ダイクストラ法", dijkstra)}
+
+
+def solve(grid, start, goal, key):
+    """key のアルゴリズムで解き、画面と表示に使う値をまとめて返す。"""
+    name, func = ALGORITHMS[key]
+    path, checked = func(grid, start, goal)
+    return {"name": name, "path": path, "checked": checked,
+            "steps": len(path) - 1, "time": total_time(grid, path)}
+
+
+def report(result):
+    """ターミナルに1行で結果を出す。"""
+    if not result["path"]:
+        print(f"{result['name']}: 行き先までたどり着けない")
+        return
+    print(f"{result['name']}: {result['steps']}マス・{result['time']}秒"
+          f"（調べたマス {result['checked']}）")
+
+
+def toggle_wall(grid, pos, start):
+    """pos のマスを 壁 ⇔ 道 に切り替えた、新しい地図を返す（元の地図は変えない）。
+    壁を消したマスは、元が混雑エリアや荷おろし場でも通路 "." になる。"""
+    r, c = pos
+    if pos == start:
+        return grid
+    new_mark = "." if grid[r][c] == "#" else "#"
+    row = grid[r][:c] + new_mark + grid[r][c + 1:]
+    return grid[:r] + [row] + grid[r + 1:]
+
+
+# ------------------------------------------------------------
+# ここから下は画面を描く部分
+# ------------------------------------------------------------
+FONT_FILES = ["/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc",
+              "C:/Windows/Fonts/meiryo.ttc", "C:/Windows/Fonts/YuGothM.ttc"]
+
+
+def load_font(size):
+    """日本語が出せるフォントを読む（Mac → Windows の順にさがす）。"""
+    for path in FONT_FILES:
+        if os.path.exists(path):
+            return pygame.font.Font(path, size)
+    return pygame.font.SysFont("hiraginosans,meiryo,yugothic,notosanscjkjp", size)
+
+
+def draw(screen, font, grid, start, goal, result):
+    """地図・道・スタートと行き先・結果の文を描く。"""
+    screen.fill((24, 24, 30))
+    top = 60
+    for r, row in enumerate(grid):
+        for c, mark in enumerate(row):
+            rect = (c * CELL, top + r * CELL, CELL - 2, CELL - 2)
+            pygame.draw.rect(screen, COLOR.get(mark, (52, 56, 70)), rect)
+    color = (118, 185, 0) if result["name"] == "幅優先探索" else (255, 184, 0)
+    for r, c in result["path"]:
+        center = (c * CELL + CELL // 2 - 1, top + r * CELL + CELL // 2 - 1)
+        pygame.draw.circle(screen, color, center, CELL // 5)
+    for (r, c), text in ((start, "S"), (goal, "G")):
+        label = font.render(text, True, (255, 255, 255))
+        screen.blit(label, (c * CELL + 14, top + r * CELL + 8))
+    if result["path"]:
+        info = f"{result['name']}: {result['steps']}マス・{result['time']}秒・調べたマス {result['checked']}"
+    else:
+        info = f"{result['name']}: 行き先までたどり着けない"
+    screen.blit(font.render(TITLE, True, (230, 230, 235)), (12, 4))
+    screen.blit(font.render(info, True, color), (12, 30))
+    legend = "  ".join(f"{m}={t}秒" for m, t in COST.items() if t is not None and m not in "SG")
+    hint = f"左クリック=行き先  右クリック=壁  1/2=切り替え   {legend}"
+    screen.blit(font.render(hint, True, (150, 150, 160)), (12, top + len(grid) * CELL + 6))
+    pygame.display.flip()
+
+
+def check_map(grid):
+    """書きまちがいを先に見つける（見つけたら、直し方を表示して止まる）。"""
+    for r, row in enumerate(grid):
+        if len(row) != len(grid[0]):
+            raise SystemExit(f"MAP の {r}行目の長さが ほかの行とちがう。どの行も同じ文字数にそろえよう")
+        for mark in row:
+            if mark not in COST:
+                raise SystemExit(f"MAP の記号 {mark} が COST にない。COST に \"{mark}\": 時間, を足そう")
+
+
+def main():
+    grid = list(MAP)
+    check_map(grid)
+    start, goal, key = find(grid, "S"), find(grid, "G"), "1"
+    for k in ALGORITHMS:                        # 最初の行き先で2つを比べてターミナルに出す
+        report(solve(grid, start, goal, k))
+
+    pygame.init()
+    screen = pygame.display.set_mode((len(grid[0]) * CELL, 60 + len(grid) * CELL + 34))
+    pygame.display.set_caption(TITLE)
+    font = load_font(18)
+    result = solve(grid, start, goal, key)
+    draw(screen, font, grid, start, goal, result)
+    if os.environ.get("AL2_CAPTURE"):           # 授業ページの画像を作るときだけ使う
+        pygame.image.save(screen, os.environ["AL2_CAPTURE"])
+        return
+
+    while True:
+        event = pygame.event.wait()
+        if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+            break
+        if event.type == pygame.KEYDOWN and event.unicode in ALGORITHMS:
+            key = event.unicode
+        elif event.type == pygame.MOUSEBUTTONDOWN and 60 <= event.pos[1] < 60 + len(grid) * CELL:
+            pos = ((event.pos[1] - 60) // CELL, event.pos[0] // CELL)
+            if event.button == 1 and COST[grid[pos[0]][pos[1]]] is not None:
+                goal = pos
+            elif event.button == 3:
+                grid = toggle_wall(grid, pos, start)
+            else:
+                continue                        # 壁の上の左クリック・ホイールなどは何もしない
+        else:
+            continue
+        result = solve(grid, start, goal, key)
+        report(result)
+        draw(screen, font, grid, start, goal, result)
+    pygame.quit()
+
+
+main()

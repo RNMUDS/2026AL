@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>最終制作の見本デモ</title>
+<title>自由制作の見本デモ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -103,12 +103,12 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
 <body>
 <header>
   <div class="wrap">
-    <div class="eyebrow">アルゴリズム論及び演習II ／ 最終制作</div>
-    <h1>最終制作の見本デモ</h1>
-    <p>「自分の好きな世界 × アルゴリズム」で作る作品の見本です。どちらも後期に学んだアルゴリズムが中で動いていて、2つ以上のやり方を比べられます。実際の制作は Python と pygame で行います。</p>
+    <div class="eyebrow">アルゴリズム論及び演習II ／ 自由制作</div>
+    <h1>自由制作の見本デモ</h1>
+    <p>会社の仕事でアルゴリズムを使う場面を、そのまま動く形にした見本です。どちらも後期に学んだアルゴリズムが中で動いていて、2つ以上のやり方を比べられます。実際の制作は Python で行います（画面は pygame か Gradio）。</p>
     <nav class="jump" aria-label="デモへ移動">
-      <a href="#course-b"><span>B</span>巡りプランナー</a>
-      <a href="#course-c"><span>C</span>追いかけてくる迷路</a>
+      <a href="#course-b"><span>1</span>配送ルートプランナー</a>
+      <a href="#course-c"><span>2</span>警備ロボットの性能テスト</a>
     </nav>
   </div>
 </header>
@@ -116,9 +116,9 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
 <main>
 <section id="course-b">
   <div class="wrap">
-    <div class="course">COURSE B</div>
-    <h2>巡りプランナー：全部まわって駅に戻る、いちばん短い道</h2>
-    <p class="lead">駅を出発し、すべての地点を1回ずつまわって駅に戻ります。貪欲法と bitDP が出したルートを見比べたあと、自分でルートを作って勝負できます。</p>
+    <div class="course">見本 1</div>
+    <h2>配送ルートプランナー：全部の訪問先を回って拠点に戻る、いちばん短い道</h2>
+    <p class="lead">営業車や配送トラックは、拠点を出てすべての訪問先を1回ずつ回り、拠点に戻ります。走る距離が短いほど、燃料代・残業・CO₂ が減ります。貪欲法と bitDP が出したルートを見比べたあと、担当者になったつもりで自分でルートを作って勝負できます。</p>
     <div class="demo">
       <div class="stage">
         <canvas id="mapB" aria-label="地点とルートの地図"></canvas>
@@ -128,9 +128,9 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
         <div class="box">
           <h3>テーマ</h3>
           <select id="themeB" aria-label="テーマ">
-            <option value="ramen">ラーメン巡り</option>
-            <option value="anime">アニメの舞台めぐり</option>
-            <option value="cafe">カフェ巡り</option>
+            <option value="sales">営業の顧客訪問</option>
+            <option value="delivery">宅配の配送ルート</option>
+            <option value="inspect">設備点検の巡回</option>
           </select>
         </div>
         <div class="box">
@@ -140,14 +140,19 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
             <button id="modePlay" aria-pressed="false">自分で挑戦</button>
           </div>
           <div class="row" style="margin-top:8px">
+            <button id="lvNormal" aria-pressed="true">ふつう</button>
+            <button id="lvHard" aria-pressed="false">むずかしい</button>
+          </div>
+          <div class="row" style="margin-top:8px">
             <button id="shuffleB">配置を変える</button>
             <button id="undoB" disabled>1つ戻す</button>
             <button id="retryB" disabled>やり直す</button>
+            <button id="ansB" disabled>答えを見る</button>
           </div>
           <p class="hint" id="hintB"></p>
         </div>
         <div class="box">
-          <h3>ルートの長さ</h3>
+          <h3 id="barsTitleB">ルートの長さ</h3>
           <div class="bars">
             <div>
               <div class="bar-head"><span><i class="sw" style="background:var(--cyan)"></i><b>あなた</b></span><span class="val" id="valYou">—</span></div>
@@ -181,25 +186,26 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
         <li><b>貪欲法（第9回）</b>：いまいる地点からいちばん近い未訪問の地点へ進む、をくり返します。速いけれど、最後に遠くへ戻る道が残ることがあります。</li>
         <li><b>bitDP（第10回）</b>：「どの地点をまわり終えたか」と「いまどこにいるか」の組ごとに最短の長さを表に書き、いちばん短い一周を求めます。</li>
         <li><b>比較</b>：同じ地図で2つのルートの長さと、調べた数を並べています。地点を動かすと、その場で両方を計算し直します。</li>
+        <li><b>むずかしい</b>：訪問先が12か所になり、川は橋でしか渡れません。さらに5か所は<b>訪問できる時間帯</b>（⏰ 30分だけ）が決まっています。早く着けば待ち、過ぎれば遅刻です。そこで bitDP の表には「長さ」ではなく「その地点の作業が終わるいちばん早い時刻」を書き、時間帯を過ぎる移り方は捨てます。こうして、時間帯をすべて守っていちばん早く戻る回り方が求まります。貪欲法は近い順に進むだけなので、待ちや遅刻が出ます。実際の宅配の時間指定や、取引先のアポイントと同じ問題です。</li>
       </ul>
-      <p class="remix">自分の作品にするなら：地点を自分の好きな場所に置きかえる、距離を移動時間や料金に変える、営業時間や「最初にここへ行く」などの条件を足す。</p>
+      <p class="remix">自分の作品にするなら：訪問先を実在しそうな店舗・取引先・設備に置きかえる、距離を移動時間や燃料代に変える、時間指定の配達や「最初にここへ行く」などの条件を足す、トラックを2台に分ける。</p>
     </div>
   </div>
 </section>
 
 <section id="course-c">
   <div class="wrap">
-    <div class="course">COURSE C</div>
-    <h2>追いかけてくる迷路：敵の頭脳を3種類から選ぶ</h2>
-    <p class="lead">敵に捕まらずに星を8個集めるとクリアです。敵の頭脳を切りかえると追いかけ方が変わります。同じ迷路で3つを試して、強さを比べてください。</p>
+    <div class="course">見本 2</div>
+    <h2>警備ロボットの性能テスト：ロボットの頭脳を3種類から選ぶ</h2>
+    <p class="lead">倉庫に導入する警備ロボットを選ぶための性能テストです。あなたは侵入者役になり、ロボットに見つからずに重要な荷物（📦）を8個運び出せるかを試します。ロボットの頭脳を切りかえると追いかけ方が変わります。同じ倉庫で3つを試し、どの頭脳がいちばん守りに強いかを比べてください。実際の警備ロボットや倉庫の搬送ロボットも、地図の上で最短の道を計算して動いています。</p>
     <div class="demo">
       <div class="stage">
         <div class="hud">
-          <span>星 <b id="hudStar">0 / 8</b></span>
+          <span>荷物 <b id="hudStar">0 / 8</b></span>
           <span>時間 <b id="hudTime">0.0 秒</b></span>
-          <span>敵の頭脳 <b id="hudBrain">BFS</b></span>
+          <span>ロボットの頭脳 <b id="hudBrain">BFS</b></span>
         </div>
-        <canvas id="gameC" aria-label="迷路ゲーム"></canvas>
+        <canvas id="gameC" aria-label="倉庫の性能テスト"></canvas>
         <div class="dpad" aria-label="移動ボタン">
           <button class="up" data-dir="up" aria-label="上">▲</button>
           <button class="left" data-dir="left" aria-label="左">◀</button>
@@ -210,27 +216,27 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
       </div>
       <div class="panel">
         <div class="box">
-          <h3>ゲーム</h3>
+          <h3>テスト</h3>
           <div class="row">
             <button class="primary" id="startC">スタート</button>
-            <button id="newMazeC">新しい迷路</button>
+            <button id="newMazeC">新しい倉庫</button>
           </div>
-          <p class="hint">移動は矢印キーか W A S D。青い沼に入ると、あなたも敵も3倍の時間がかかります。</p>
+          <p class="hint">移動は矢印キーか W A S D。青いマスは作業中の混雑エリアで、あなたもロボットも通るのに3倍の時間がかかります。</p>
         </div>
         <div class="box">
-          <h3>敵の頭脳</h3>
+          <h3>ロボットの頭脳</h3>
           <div class="row">
             <button data-brain="greedy" aria-pressed="false">貪欲</button>
             <button data-brain="bfs" aria-pressed="true">BFS</button>
             <button data-brain="dijkstra" aria-pressed="false">ダイクストラ</button>
           </div>
           <p class="hint" id="brainDesc"></p>
-          <label class="check" style="margin-top:10px"><input type="checkbox" id="showPath" checked> 敵が考えた道を表示する</label>
+          <label class="check" style="margin-top:10px"><input type="checkbox" id="showPath" checked> ロボットが考えた道を表示する</label>
         </div>
         <div class="box">
-          <h3>この迷路での記録</h3>
+          <h3>この倉庫でのテスト結果</h3>
           <table>
-            <thead><tr><th>頭脳</th><th>回数</th><th>最高の星</th><th>最短クリア</th></tr></thead>
+            <thead><tr><th>頭脳</th><th>回数</th><th>最多の荷物</th><th>最短の運び出し</th></tr></thead>
             <tbody id="recC"></tbody>
           </table>
         </div>
@@ -239,19 +245,19 @@ footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.84rem; border-t
     <div class="explain">
       <h3>どこでアルゴリズムが動いているか</h3>
       <ul>
-        <li><b>迷路づくり（第2回 深さ優先探索）</b>：行き止まりまで掘り進んでは戻る、をくり返して迷路を作り、逃げ道になる輪を少し足しています。</li>
-        <li><b>貪欲</b>：プレイヤーとの直線的な距離が縮まるマスへ進むだけです。壁をはさむと立ち往生します。</li>
-        <li><b>BFS（第2回 幅優先探索）</b>：歩数がいちばん少ない道を選びます。沼の重さは数えないので、沼に入って遅れることがあります。</li>
-        <li><b>ダイクストラ法（第5〜7回）</b>：沼を3歩分と数え、いちばん早く着く道を選びます。敵は1マス進むたびに計算し直します。</li>
+        <li><b>倉庫のレイアウトづくり（第2回 深さ優先探索）</b>：行き止まりまで掘り進んでは戻る、をくり返して棚の間の通路を作り、回り道になる輪を少し足しています。</li>
+        <li><b>貪欲</b>：侵入者との直線的な距離が縮まるマスへ進むだけです。棚をはさむと立ち往生します。</li>
+        <li><b>BFS（第2回 幅優先探索）</b>：歩数がいちばん少ない道を選びます。混雑エリアの遅さは数えないので、混雑エリアに入って遅れることがあります。</li>
+        <li><b>ダイクストラ法（第5〜7回）</b>：混雑エリアを3歩分と数え、いちばん早く着く道を選びます。ロボットは1マス進むたびに計算し直します。</li>
       </ul>
-      <p class="remix">自分の作品にするなら：迷路を好きな場所の地図にする、敵を2体にして頭脳を変える、アイテムで壁を壊せるようにする、星を全部取る最短の順番を表示する（コースBの考え方）。</p>
+      <p class="remix">自分の作品にするなら：倉庫を店舗・病院・駅などの地図にする、ロボットを2台にして頭脳を変える、搬送ロボットが荷物を全部集める最短の順番を表示する（見本1の考え方）、避難誘導で出口までの最短の道を示す。</p>
     </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap">このページは動きを確かめるための見本です。授業での制作と発表は pygame で行います。</div>
+  <div class="wrap">このページは動きを確かめるための見本です。授業での制作は Python（画面は pygame か Gradio）で行い、第15回の展示発表会で見せ合います。</div>
 </footer>
 
 <script>
@@ -272,8 +278,19 @@ function fit(canvas, LW, LH) {
 }
 
 /*ALGO-START*/
+// 2地点の道のり。むずかしいでは、川の向こう岸へは橋を通るしかない
+function crossesRiver(a, b) { return B.hard && (a.x < RIVER.x) !== (b.x < RIVER.x); }
+function bridgeFor(a, b) {
+  let best = null, bv = Infinity;
+  for (const br of B.bridges) {
+    const v = Math.hypot(a.x - br.x, a.y - br.y) + Math.hypot(br.x - b.x, br.y - b.y);
+    if (v < bv) { bv = v; best = br; }
+  }
+  return { br: best, len: bv };
+}
+function roadDist(a, b) { return crossesRiver(a, b) ? bridgeFor(a, b).len : Math.hypot(a.x - b.x, a.y - b.y); }
 function makeTable(pts) {
-  return pts.map(a => pts.map(b => Math.hypot(a.x - b.x, a.y - b.y)));
+  return pts.map(a => pts.map(b => roadDist(a, b)));
 }
 function routeLength(route, d) {
   let s = 0;
@@ -330,6 +347,63 @@ function bitDpRoute(d) {
   return { route, count };
 }
 function factorial(k) { let f = 1; for (let i = 2; i <= k; i++) f *= i; return f; }
+
+// むずかしい: 訪問できる時間帯がある訪問先。1km(200px)を3分で走り、作業は1か所10分。9:00に出発
+const START = 9 * 60, MIN_PER_PX = 3 / 200, SERVICE = 10;
+const hhmm = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+// route の順に回ったときの時刻を調べる。時間帯より早く着いたら始まるまで待ち、過ぎて着いたら遅刻
+function simulate(route, d, wins) {
+  let t = START, wait = 0;
+  const late = [];
+  for (let k = 1; k < route.length; k++) {
+    const j = route[k], arrive = t + d[route[k - 1]][j] * MIN_PER_PX, w = wins[j];
+    if (w && arrive > w[1]) late.push({ i: j, t: arrive });
+    const begin = w ? Math.max(arrive, w[0]) : arrive;
+    wait += begin - arrive;
+    t = begin + SERVICE;
+  }
+  return { now: t, end: t + d[route[route.length - 1]][route[0]] * MIN_PER_PX, late, wait };
+}
+// bitDP（時間帯つき）: dp[回り終えた集合][いまいる地点] = その地点の作業が終わる、いちばん早い時刻
+//   同じ集合・同じ地点なら、早く終わったほうがその先も必ず有利なので、早い時刻だけを表に残せばよい
+function bitDpTimeRoute(d, wins) {
+  const n = d.length, m = n - 1;
+  if (m <= 0) return { route: [0], count: 0 };
+  const finish = (t, j) => {
+    const w = wins[j];
+    if (w && t > w[1]) return Infinity;                          // 時間帯を過ぎたら、この移り方は使えない
+    return (w ? Math.max(t, w[0]) : t) + SERVICE;                // 早く着いたら時間帯が始まるまで待つ
+  };
+  const full = 1 << m;
+  const dp = new Float64Array(full * m).fill(Infinity);
+  const prev = new Int8Array(full * m).fill(-1);
+  for (let i = 0; i < m; i++) dp[(1 << i) * m + i] = finish(START + d[0][i + 1] * MIN_PER_PX, i + 1);
+  let count = 0;
+  for (let mask = 1; mask < full; mask++) {
+    for (let i = 0; i < m; i++) {
+      if (!(mask >> i & 1)) continue;
+      const cur = dp[mask * m + i];
+      if (cur === Infinity) continue;
+      for (let j = 0; j < m; j++) {
+        if (mask >> j & 1) continue;
+        const nm = mask | (1 << j), v = finish(cur + d[i + 1][j + 1] * MIN_PER_PX, j + 1);
+        count++;
+        if (v < dp[nm * m + j]) { dp[nm * m + j] = v; prev[nm * m + j] = i; }
+      }
+    }
+  }
+  let bi = 0, best = Infinity;
+  for (let i = 0; i < m; i++) {
+    const v = dp[(full - 1) * m + i] + d[i + 1][0] * MIN_PER_PX;
+    if (v < best) { best = v; bi = i; }
+  }
+  if (best === Infinity) return null;                            // 時間帯をすべて守る回り方がない
+  const route = [];
+  let mask = full - 1, i = bi;
+  while (i !== -1) { route.push(i + 1); const p = prev[mask * m + i]; mask ^= (1 << i); i = p; }
+  route.push(0); route.reverse();
+  return { route, count };
+}
 
 const INITIAL_SPOTS = [[120, 330], [110, 80], [540, 350], [840, 120], [660, 270], [420, 490], [900, 360], [330, 260], [640, 140], [350, 70]];
 
@@ -425,14 +499,15 @@ function greedyStep(g, sx, sy, tx, ty) {
 }
 /*ALGO-END*/
 
-/* ================= コースB: 巡りプランナー ================= */
+/* ================= 見本1: 配送ルートプランナー ================= */
 const BW = 1000, BH = 620, METER = 5, MAX_SPOTS = 12;
+const RIVER = { x: 500, w: 64 };   // むずかしいで使う川（たて向き）
 const THEMES = {
-  ramen: { icon: '🍜', start: '駅', names: ['麺屋こがね', '中華そば青葉軒', 'とんこつ番長', '塩の灯', '味噌蔵ふじ', 'つけ麺大河', '煮干し堂', '担々亭あかね', '鶏白湯しろ', '家系いわお', '油そば小町', '大盛り山脈'] },
-  anime: { icon: '📍', start: '駅', names: ['あの踏切', '坂の上の神社', '海辺の堤防', '商店街のアーケード', '高校の正門', '展望台', '川沿いの桜並木', '角の喫茶店', '古い図書館', '終点のバス停', '白い灯台', '駄菓子屋'] },
-  cafe: { icon: '☕', start: '駅', names: ['珈琲こもれび', '喫茶ミモザ', 'カフェ月と森', '焙煎所カモメ', 'ラテ工房しずく', '紅茶の窓辺', '純喫茶ルビー', 'ベーカリー麦', 'パフェの庭', '抹茶処みどり', '猫とカップ', '屋上カフェ空'] }
+  sales: { icon: '🏢', startIcon: '🚗', start: '営業所', names: ['青葉商事', '北斗精機', '若葉フーズ', '東和建設', '光が丘病院', '日の出印刷', '港南物流', '桜台ホテル', '大和電機', '緑町スーパー', '朝日システム', '富士見学園'] },
+  delivery: { icon: '📦', startIcon: '🚚', start: '配送センター', names: ['駅前ビル', 'さくら保育園', '中央公民館', '丘の上マンション', '市立図書館', '川沿いの工場', '商店街の薬局', '南町の一戸建て', '市役所', '大学の研究室', '体育館', '病院の売店'] },
+  inspect: { icon: '🔧', startIcon: '🛠️', start: '保守センター', names: ['第1変電設備', '北の給水塔', '東ポンプ場', '中継アンテナ', '浄水場', '西の配電盤', '地下ポンプ室', '風力発電機', '駅の信号設備', '南の貯水槽', '工場の空調機', '倉庫の防災設備'] }
 };
-const B = { spots: [], mode: 'view', my: [], theme: 'ramen', d: null, greedy: null, opt: null, gLen: 0, oLen: 0, drag: null };
+const B = { spots: [], mode: 'view', my: [], theme: 'sales', hard: false, bridges: [], d: null, greedy: null, opt: null, gLen: 0, oLen: 0, drag: null };
 const mapB = $('mapB'), ctxB = mapB.getContext('2d');
 
 function freeNameIndex() {
@@ -445,8 +520,13 @@ const km = v => (v * METER / 1000).toFixed(2) + ' km';
 
 function solveB() {
   B.d = makeTable(B.spots);
+  B.wins = B.spots.map(sp => (B.hard && sp.win ? sp.win : null));
   B.greedy = greedyRoute(B.d);
-  B.opt = bitDpRoute(B.d);
+  const timed = B.hard ? bitDpTimeRoute(B.d, B.wins) : null;
+  B.noPlan = B.hard && !timed;
+  B.opt = timed || bitDpRoute(B.d);
+  B.gSim = simulate(B.greedy.route, B.d, B.wins);
+  B.oSim = simulate(B.opt.route, B.d, B.wins);
   B.gLen = routeLength(B.greedy.route, B.d);
   B.oLen = routeLength(B.opt.route, B.d);
 }
@@ -454,22 +534,40 @@ function myComplete() { return B.my.length === B.spots.length - 1 && B.spots.len
 function myLen() { return routeLength([0, ...B.my], B.d); }
 
 function renderPanelB() {
-  const play = B.mode === 'play', done = myComplete(), reveal = !play || done;
+  const play = B.mode === 'play', done = myComplete(), reveal = !play || B.showAns;
   $('modeView').setAttribute('aria-pressed', String(!play));
   $('modePlay').setAttribute('aria-pressed', String(play));
   $('undoB').disabled = !play || B.my.length === 0;
   $('retryB').disabled = !play || B.my.length === 0;
+  $('ansB').disabled = !play || !done || B.showAns;
   $('hintB').textContent = play
-    ? '駅から出発します。行きたい順に地点を押してください。全部選ぶと答え合わせをします。'
+    ? THEMES[B.theme].start + 'から出発します。回りたい順に訪問先を押してください。全部選ぶと、いちばん良い回り方との差が出ます。貪欲法と bitDP のルートは「答えを見る」を押すまで出ません。'
     : '地図の空いた場所を押すと地点が増えます。地点はドラッグで動かせて、押すと消えます。';
+  if (B.hard) $('hintB').textContent += ' むずかしい：訪問先12か所。川は橋でしか渡れません。⏰の訪問先は、その時間帯にしか訪問できません（早く着いたら待つ、過ぎたら遅刻）。9:00出発、1kmに3分、作業は1か所10分。いちばん早く' + THEMES[B.theme].start + 'に戻る回り方をめざします。';
+  $('barsTitleB').textContent = B.hard ? '戻った時刻（早いほど良い）' : 'ルートの長さ';
+  $('lvNormal').setAttribute('aria-pressed', String(!B.hard));
+  $('lvHard').setAttribute('aria-pressed', String(B.hard));
   const max = Math.max(B.gLen, B.oLen, done ? myLen() : 0) || 1;
   const set = (id, bar, v, show) => {
     $(id).textContent = show ? km(v) + (v > B.oLen * 1.0005 ? '（+' + ((v / B.oLen - 1) * 100).toFixed(1) + '%）' : '') : (play ? '？' : '—');
     $(bar).style.width = show ? (v / max * 100) + '%' : '0';
   };
-  set('valYou', 'barYou', done ? myLen() : 0, play && done);
-  set('valGreedy', 'barGreedy', B.gLen, reveal);
-  set('valOpt', 'barOpt', B.oLen, reveal);
+  const you = play && B.my.length ? simulate([0, ...B.my], B.d, B.wins) : null;
+  if (B.hard) {
+    const dur = x => x.end - START, maxT = Math.max(dur(B.gSim), dur(B.oSim), done ? dur(you) : 0) || 1;
+    const setT = (id, bar, sim, show) => {
+      $(id).textContent = !show ? (play ? '？' : '—') : hhmm(sim.end) + ' 帰着'
+        + (sim.late.length ? '・遅刻' + sim.late.length + '件' : (sim.end > B.oSim.end + 0.5 ? '（+' + Math.round(sim.end - B.oSim.end) + '分）' : ''));
+      $(bar).style.width = show ? (dur(sim) / maxT * 100) + '%' : '0';
+    };
+    setT('valYou', 'barYou', you, play && done);
+    setT('valGreedy', 'barGreedy', B.gSim, reveal);
+    setT('valOpt', 'barOpt', B.oSim, reveal);
+  } else {
+    set('valYou', 'barYou', done ? myLen() : 0, play && done);
+    set('valGreedy', 'barGreedy', B.gLen, reveal);
+    set('valOpt', 'barOpt', B.oLen, reveal);
+  }
   const m = B.spots.length - 1;
   $('nB').textContent = m;
   $('cntBrute').textContent = factorial(m).toLocaleString('ja-JP') + ' 通り';
@@ -477,7 +575,8 @@ function renderPanelB() {
   $('cntGreedy').textContent = B.greedy.count.toLocaleString('ja-JP') + ' 回';
 
   let msg;
-  if (!play) {
+  if (B.hard) msg = hardMessage(play, done, you);
+  else if (!play) {
     const gap = (B.gLen / B.oLen - 1) * 100;
     msg = gap < 0.05
       ? 'この配置では貪欲法も最適と同じ長さです。地点を動かして、差が出る配置を探してみてください。'
@@ -491,32 +590,93 @@ function renderPanelB() {
     else if (v <= B.gLen * 1.0005) msg = '貪欲法と同じ長さです。最適との差は +' + ((v / B.oLen - 1) * 100).toFixed(1) + '% でした。';
     else msg = '今回は貪欲法のほうが短いルートでした。「やり直す」でもう一度挑戦できます。';
   }
+  if (play && done && !B.showAns) msg += ' 貪欲法と bitDP のルートは「答えを見る」で表示されます。';
   $('msgB').textContent = msg;
 }
 function changedB() { solveB(); renderPanelB(); }
+function windowText(i) { const w = B.wins[i]; return hhmm(w[0]) + '〜' + hhmm(w[1]); }
+function hardMessage(play, done, you) {
+  const g = B.gSim, o = B.oSim, m = B.spots.length - 1;
+  if (B.noPlan) return 'この配置では、時間帯をすべて守れる回り方がありません。「配置を変える」を押してください。';
+  if (!play) {
+    return '貪欲法（近い順）は ' + hhmm(g.end) + ' 帰着' + (g.late.length ? 'で、時間帯に ' + g.late.length + '件遅れます' : '') + '（待ち ' + Math.round(g.wait) + '分）。'
+      + 'bitDP は時間帯をすべて守って ' + hhmm(o.end) + ' に戻る、いちばん早い回り方です（待ち ' + Math.round(o.wait) + '分）。';
+  }
+  if (!you) return '最初に行く訪問先を押してください。いまの時刻 ' + hhmm(START) + '。';
+  const lateText = you.late.map(x => spotName(B.spots[x.i]) + ' ' + hhmm(x.t) + '着（' + windowText(x.i) + 'のみ）').join('、');
+  if (!done) {
+    return B.my.length + ' / ' + m + ' か所。いまの時刻 ' + hhmm(you.now) + '（作業が終わった時刻）。'
+      + (you.late.length ? ' 遅刻: ' + lateText + '。' : '');
+  }
+  if (you.late.length) return '時間帯に遅れた訪問先が ' + you.late.length + '件あります（' + lateText + '）。「やり直す」でもう一度挑戦できます。';
+  const diff = you.end - o.end;
+  if (diff <= 0.5) return '時間帯をすべて守って ' + hhmm(you.end) + ' に戻りました。bitDP と同じ、いちばん早い回り方です。';
+  return '時間帯はすべて守れました。' + hhmm(you.end) + ' 帰着で、いちばん早い回り方より ' + Math.round(diff) + '分おそいです。「やり直す」で縮められるか試してください。';
+}
 
 function setSpots(coords) {
   B.spots = coords.map(([x, y], i) => ({ x, y, k: i - 1 }));
   B.my = [];
+  B.showAns = false;
+}
+function randomBridges() {
+  const y1 = 70 + Math.random() * 160, y2 = y1 + 220 + Math.random() * (BH - 140 - y1 - 220);
+  return [{ x: RIVER.x, y: y1 }, { x: RIVER.x, y: Math.min(BH - 90, y2) }];
 }
 function shuffleB() {
-  const n = B.spots.length;
-  let bestGap = -1, bestSet = null;
-  for (let t = 0; t < 40; t++) {
+  const n = B.hard ? MAX_SPOTS + 1 : B.spots.length;
+  const tries = B.hard ? 25 : 40, minGap = B.hard ? 80 : 95;
+  let bestGap = -1, bestSet = null, bestBridges = B.bridges;
+  for (let t = 0; t < tries; t++) {
+    if (B.hard) B.bridges = randomBridges();
     const pts = [];
     let guard = 0;
     while (pts.length < n && guard++ < 4000) {
       const p = [70 + Math.random() * (BW - 140), 60 + Math.random() * (BH - 140)];
-      if (pts.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 95)) pts.push(p);
+      if (B.hard && Math.abs(p[0] - RIVER.x) < RIVER.w / 2 + 45) continue;
+      if (pts.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > minGap)) pts.push(p);
     }
     if (pts.length < n) continue;
+    if (B.hard) {
+      const left = pts.filter(p => p[0] < RIVER.x).length;
+      if (left < 4 || n - left < 4) continue;
+    }
     const d = makeTable(pts.map(([x, y]) => ({ x, y })));
     const gap = routeLength(greedyRoute(d).route, d) / routeLength(bitDpRoute(d).route, d);
-    if (gap > bestGap) { bestGap = gap; bestSet = pts; }
-    if (gap > 1.06) break;
+    if (gap > bestGap) { bestGap = gap; bestSet = pts; bestBridges = B.bridges; }
+    if (gap > (B.hard ? 1.12 : 1.06)) break;
   }
+  B.bridges = bestBridges;
   if (bestSet) setSpots(bestSet);
+  if (B.hard) {
+    for (let t = 0; t < 10; t++) {                                // 貪欲法（近い順）が時間帯に遅れる配置を選ぶ
+      assignWindows();
+      const d = makeTable(B.spots), wins = B.spots.map(sp => sp.win);
+      if (simulate(greedyRoute(d).route, d, wins).late.length >= 2) break;
+    }
+  }
   changedB();
+}
+// 5か所に、30分だけの訪問できる時間帯を付ける。
+// 最短の順番を少し入れかえた回り方を1つ作り、その回り方で着く時刻のまわりに時間帯を置く（だから必ず間に合う回り方がある）
+function assignWindows() {
+  const d = makeTable(B.spots), base = bitDpRoute(d).route.slice(), n = base.length;
+  for (let k = 0; k < 4; k++) {
+    const a = 1 + Math.floor(Math.random() * (n - 1)), b = 1 + Math.floor(Math.random() * (n - 1));
+    [base[a], base[b]] = [base[b], base[a]];
+  }
+  const at = [];
+  let t = START;
+  for (let k = 1; k < n; k++) { t += d[base[k - 1]][base[k]] * MIN_PER_PX; at.push({ i: base[k], t }); t += SERVICE; }
+  B.spots.forEach(sp => { sp.win = null; });
+  at.sort(() => Math.random() - 0.5).slice(0, 5).forEach(({ i, t: arrive }) => {
+    const open = Math.max(START, Math.floor((arrive - 10) / 10) * 10);   // 9:00 より前の時間帯にはしない
+    B.spots[i].win = [open, open + 30];
+  });
+}
+function keepOutOfRiver(x) {
+  if (!B.hard || Math.abs(x - RIVER.x) >= RIVER.w / 2 + 30) return x;
+  return x < RIVER.x ? RIVER.x - RIVER.w / 2 - 30 : RIVER.x + RIVER.w / 2 + 30;
 }
 
 function posB(e) {
@@ -539,7 +699,7 @@ mapB.addEventListener('pointerdown', e => {
     B.drag = { i, moved: false, sx: p.x, sy: p.y };
     mapB.setPointerCapture(e.pointerId);
   } else if (B.spots.length - 1 < MAX_SPOTS) {
-    B.spots.push({ x: Math.min(BW - 40, Math.max(40, p.x)), y: Math.min(BH - 60, Math.max(40, p.y)), k: freeNameIndex() });
+    B.spots.push({ x: keepOutOfRiver(Math.min(BW - 40, Math.max(40, p.x))), y: Math.min(BH - 60, Math.max(40, p.y)), k: freeNameIndex() });
     changedB();
   } else {
     $('msgB').textContent = '地点は12か所までです。どれかを押して消すと、新しく置けます。';
@@ -551,7 +711,7 @@ mapB.addEventListener('pointermove', e => {
   if (!B.drag.moved && Math.hypot(p.x - B.drag.sx, p.y - B.drag.sy) < 8 / p.css) return;
   B.drag.moved = true;
   const s = B.spots[B.drag.i];
-  s.x = Math.min(BW - 40, Math.max(40, p.x)); s.y = Math.min(BH - 60, Math.max(40, p.y));
+  s.x = keepOutOfRiver(Math.min(BW - 40, Math.max(40, p.x))); s.y = Math.min(BH - 60, Math.max(40, p.y));
   changedB();
 });
 function endDragB() {
@@ -559,7 +719,7 @@ function endDragB() {
   const { i, moved } = B.drag;
   B.drag = null;
   if (moved) return;
-  if (i === 0) { $('msgB').textContent = '駅は出発地点なので消せません。ドラッグで動かせます。'; return; }
+  if (i === 0) { $('msgB').textContent = THEMES[B.theme].start + 'は出発地点なので消せません。ドラッグで動かせます。'; return; }
   if (B.spots.length - 1 <= 3) { $('msgB').textContent = '地点は3か所より少なくできません。'; return; }
   B.spots.splice(i, 1);
   changedB();
@@ -567,17 +727,32 @@ function endDragB() {
 mapB.addEventListener('pointerup', endDragB);
 mapB.addEventListener('pointercancel', () => { B.drag = null; });
 
-$('modeView').addEventListener('click', () => { B.mode = 'view'; B.my = []; renderPanelB(); });
-$('modePlay').addEventListener('click', () => { B.mode = 'play'; B.my = []; renderPanelB(); });
-$('undoB').addEventListener('click', () => { B.my.pop(); renderPanelB(); });
-$('retryB').addEventListener('click', () => { B.my = []; renderPanelB(); });
+$('modeView').addEventListener('click', () => { B.mode = 'view'; B.my = []; B.showAns = false; renderPanelB(); });
+$('modePlay').addEventListener('click', () => { B.mode = 'play'; B.my = []; B.showAns = false; renderPanelB(); });
+$('undoB').addEventListener('click', () => { B.my.pop(); B.showAns = false; renderPanelB(); });
+$('retryB').addEventListener('click', () => { B.my = []; B.showAns = false; renderPanelB(); });
+$('ansB').addEventListener('click', () => { B.showAns = true; renderPanelB(); });
 $('shuffleB').addEventListener('click', shuffleB);
+$('lvHard').addEventListener('click', () => { if (B.hard) return; B.hard = true; B.my = []; shuffleB(); });
+$('lvNormal').addEventListener('click', () => { if (!B.hard) return; B.hard = false; B.bridges = []; setSpots(INITIAL_SPOTS); changedB(); });
 $('themeB').addEventListener('change', e => { B.theme = e.target.value; });
 
+// ルートを、橋を通る点も入れた折れ線の点の並びにする
+function routePoints(route, closed) {
+  const order = closed ? [...route, route[0]] : route, pts = [];
+  order.forEach((idx, n) => {
+    const s = B.spots[idx];
+    if (n > 0) {
+      const a = B.spots[order[n - 1]];
+      if (crossesRiver(a, s)) pts.push(bridgeFor(a, s).br);
+    }
+    pts.push(s);
+  });
+  return pts;
+}
 function pathB(route, closed) {
   ctxB.beginPath();
-  route.forEach((idx, n) => { const s = B.spots[idx]; n ? ctxB.lineTo(s.x, s.y) : ctxB.moveTo(s.x, s.y); });
-  if (closed) ctxB.closePath();
+  routePoints(route, closed).forEach((s, n) => { n ? ctxB.lineTo(s.x, s.y) : ctxB.moveTo(s.x, s.y); });
 }
 function drawB(now) {
   const f = fit(mapB, BW, BH), ctx = ctxB;
@@ -595,7 +770,16 @@ function drawB(now) {
   ctx.fillStyle = C.muted; ctx.font = `${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillText('500 m', BW - 80, BH - 26);
 
-  const play = B.mode === 'play', done = myComplete(), reveal = !play || done;
+  if (B.hard) {
+    ctx.fillStyle = '#123a5c'; ctx.fillRect(RIVER.x - RIVER.w / 2, 0, RIVER.w, BH);
+    ctx.fillStyle = '#7a6440';
+    B.bridges.forEach(br => ctx.fillRect(br.x - RIVER.w / 2 - 10, br.y - 13, RIVER.w + 20, 26));
+    ctx.fillStyle = '#cfe3f5'; ctx.font = `700 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('川', RIVER.x, 8);
+    ctx.font = `${fs * 0.85}px ${FONT}`; ctx.fillStyle = '#f0e6d0';
+    B.bridges.forEach(br => ctx.fillText('橋', br.x, br.y - 9));
+  }
+  const play = B.mode === 'play', done = myComplete(), reveal = !play || B.showAns;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (reveal && B.spots.length > 1) {
     ctx.setLineDash([14, 12]); ctx.strokeStyle = C.amber; ctx.lineWidth = 7; ctx.globalAlpha = 0.75;
@@ -609,9 +793,9 @@ function drawB(now) {
   }
   // 最適ルートを歩く点
   if (!play && !reduceMotion && B.oLen > 0) {
-    const r = B.opt.route; let target = (now / 1000 * 190) % B.oLen;
-    for (let i = 0; i < r.length; i++) {
-      const a = B.spots[r[i]], b = B.spots[r[(i + 1) % r.length]], seg = B.d[r[i]][r[(i + 1) % r.length]];
+    const pts = routePoints(B.opt.route, true); let target = (now / 1000 * 190) % B.oLen;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1], seg = Math.hypot(b.x - a.x, b.y - a.y);
       if (target <= seg && seg > 0) {
         const t = target / seg;
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 7, 0, Math.PI * 2); ctx.fill();
@@ -624,15 +808,21 @@ function drawB(now) {
   B.spots.forEach((s, i) => {
     const order = B.my.indexOf(i);
     ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = i === 0 ? '#fff' : (play && order >= 0 ? C.cyan : '#5a6050'); ctx.stroke();
+    const isLate = B.hard && play && myComplete() && simulate([0, ...B.my], B.d, B.wins).late.some(x => x.i === i);
+    ctx.lineWidth = 3; ctx.strokeStyle = i === 0 ? '#fff' : (isLate ? C.red : (play && order >= 0 ? C.cyan : '#5a6050')); ctx.stroke();
     ctx.font = `${R * 1.05}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.text;
-    ctx.fillText(i === 0 ? '🚉' : icon, s.x, s.y + R * 0.06);
+    ctx.fillText(i === 0 ? THEMES[B.theme].startIcon : icon, s.x, s.y + R * 0.06);
     const name = spotName(s);
     ctx.font = `500 ${fs}px ${FONT}`; ctx.textBaseline = 'top';
     const w = ctx.measureText(name).width;
     const lx = Math.min(BW - w / 2 - 6, Math.max(w / 2 + 6, s.x));
     ctx.fillStyle = 'rgba(17,17,17,0.82)'; ctx.fillRect(lx - w / 2 - 4, s.y + R + 3, w + 8, fs + 6);
     ctx.fillStyle = C.text; ctx.fillText(name, lx, s.y + R + 5);
+    if (B.hard && B.wins && B.wins[i]) {                         // 訪問できる時間帯のふだ
+      const tag = '⏰' + windowText(i), tw = ctx.measureText(tag).width, ty = s.y + R + fs + 12;
+      ctx.fillStyle = 'rgba(255,184,0,0.92)'; ctx.fillRect(lx - tw / 2 - 5, ty, tw + 10, fs + 6);
+      ctx.fillStyle = '#1a1200'; ctx.fillText(tag, lx, ty + 2);
+    }
     if (play && order >= 0) {
       ctx.fillStyle = C.cyan; ctx.beginPath(); ctx.arc(s.x + R * 0.8, s.y - R * 0.8, R * 0.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#06222e'; ctx.font = `700 ${R * 0.6}px ${FONT}`; ctx.textBaseline = 'middle';
@@ -641,13 +831,13 @@ function drawB(now) {
   });
 }
 
-/* ================= コースC: 追いかけてくる迷路 ================= */
+/* ================= 見本2: 警備ロボットの性能テスト ================= */
 const GW = 21, GH = 15, CELL = 40, CW = GW * CELL, CH = GH * CELL;
 const P_MS = 135, E_MS = 190, STARS = 8;
 const BRAINS = {
-  greedy: { name: '貪欲', desc: 'プレイヤーとの直線的な距離が縮まるマスへ進みます。壁の向こうにいると立ち往生します。' },
-  bfs: { name: 'BFS', desc: '歩数がいちばん少ない道を選びます。沼の重さは数えません。' },
-  dijkstra: { name: 'ダイクストラ', desc: '沼を3歩分と数えて、いちばん早く着く道を選びます。' }
+  greedy: { name: '貪欲', desc: '侵入者との直線的な距離が縮まるマスへ進みます。棚の向こうにいると立ち往生します。' },
+  bfs: { name: 'BFS', desc: '歩数がいちばん少ない道を選びます。混雑エリアの遅さは数えません。' },
+  dijkstra: { name: 'ダイクストラ', desc: '混雑エリアを3歩分と数えて、いちばん早く着く道を選びます。' }
 };
 const gameC = $('gameC'), ctxC = gameC.getContext('2d');
 const G = { grid: null, starHome: [], stars: [], p: null, e: null, status: 'ready', time: 0, brain: 'bfs', path: [], got: 0, records: {} };
@@ -674,7 +864,7 @@ function resetGame() {
   G.stars = G.starHome.map(s => s.slice());
   G.status = 'ready'; G.time = 0; G.got = 0; G.path = [];
   $('startC').textContent = 'スタート';
-  $('msgC').textContent = '「スタート」を押すと敵が動き出します。';
+  $('msgC').textContent = '「スタート」を押すと警備ロボットが動き出します。';
   renderHud();
 }
 function newMaze() {
@@ -716,8 +906,8 @@ function finish(won) {
   renderRecords();
   $('startC').textContent = 'もう一度';
   $('msgC').textContent = won
-    ? BRAINS[G.brain].name + ' の敵から逃げ切りました。' + (G.time / 1000).toFixed(1) + ' 秒でクリアです。別の頭脳でも試してください。'
-    : BRAINS[G.brain].name + ' の敵に捕まりました。星は ' + G.got + ' 個でした。';
+    ? BRAINS[G.brain].name + ' のロボットは、' + (G.time / 1000).toFixed(1) + ' 秒で荷物を全部運び出されました（守りに弱い）。別の頭脳でも試してください。'
+    : BRAINS[G.brain].name + ' のロボットが侵入者を見つけました。運び出された荷物は ' + G.got + ' 個でした。';
 }
 function think() {
   const e = G.e, p = G.p;
@@ -773,7 +963,7 @@ $('startC').addEventListener('click', () => {
   if (G.status !== 'ready') resetGame();
   G.status = 'playing'; G.e.wait = 500;
   $('startC').textContent = '最初から';
-  $('msgC').textContent = '星を全部集めてください。';
+  $('msgC').textContent = '荷物を全部運び出してください。';
   $('startC').blur();
 });
 $('newMazeC').addEventListener('click', newMaze);
@@ -810,7 +1000,7 @@ function drawC() {
     ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.fillStyle = C.amber; ctx.font = `28px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  G.stars.forEach(([x, y]) => ctx.fillText('★', x * CELL + CELL / 2, y * CELL + CELL / 2 + 2));
+  G.stars.forEach(([x, y]) => ctx.fillText('📦', x * CELL + CELL / 2, y * CELL + CELL / 2 + 2));
   const body = (en, color, angry) => {
     const [x, y] = entPos(en), cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
@@ -824,8 +1014,8 @@ function drawC() {
   body(G.p, C.cyan, false); body(G.e, C.red, true);
   if (G.status !== 'playing') {
     const big = Math.max(30, 20 / f.css), small = Math.max(16, 12 / f.css);
-    const title = G.status === 'ready' ? '星を8個集めよう' : (G.status === 'won' ? 'クリア！' : '捕まった…');
-    const sub = G.status === 'ready' ? '「スタート」で開始' : '「もう一度」で同じ迷路に再挑戦';
+    const title = G.status === 'ready' ? '荷物を8個運び出そう' : (G.status === 'won' ? '運び出し成功' : '見つかった');
+    const sub = G.status === 'ready' ? '「スタート」で開始' : '「もう一度」で同じ倉庫を再テスト';
     const bh = big + small + 50;
     ctx.fillStyle = 'rgba(10,10,10,0.8)'; ctx.fillRect(0, CH / 2 - bh / 2, CW, bh);
     ctx.fillStyle = G.status === 'lost' ? C.red : (G.status === 'won' ? C.green : C.text);

@@ -59,14 +59,6 @@ BLANKS = {
       "合計時間が短いほうを最良にする（幅優先探索は駅の数しか見ていない）",
       ["len(route) < len(best_route)", "route_minutes(route) > route_minutes(best_route)"]),
 ],
-"AL2-11-ex2.py": [
-    B("if count <= 12:", "count <= 12",
-      "全探索は12都市までにする（それ以上は長すぎる）",
-      ["count >= 12", "count < 6"]),
-    B("answer = min(answer, best[full][here] + distance[here][0])", "best[full][here] + distance[here][0]",
-      "全部回って here にいる状態から、0番へ戻る距離を足す",
-      ["best[full][here]", "distance[here][0]"]),
-],
 "AL2-12-ex2.py": [
     B("if used + minutes <= limit:", "used + minutes <= limit",
       "貪欲法: 残り時間に入るクエストだけ受ける",
@@ -138,17 +130,6 @@ BLANKS.update({
     B("total = total + minutes", "total + minutes",
       "見つかった路線の時間を合計に足す",
       ["total + 1", "minutes"]),
-],
-"AL2-11-ex1.py": [
-    B("return greedy_from(0)", "greedy_from(0)",
-      "ふつうの貪欲法は0番（学校）から出発する",
-      ["greedy_from(n)", "greedy_all_starts()"]),
-    B("if visited & (1 << nxt):", "visited & (1 << nxt)",
-      "nxt のけたが1なら、すでに回った都市なので飛ばす",
-      ["visited | (1 << nxt)", "visited == nxt"]),
-    B("if new_length < best[visited | (1 << nxt)][nxt]:", "new_length < best[visited | (1 << nxt)][nxt]",
-      "表の値より短いときだけ書き直す",
-      ["new_length > best[visited][nxt]", "new_length < INF"]),
 ],
 "AL2-12-ex1.py": [
     B("middle = (low + high) // 2", "(low + high) // 2",

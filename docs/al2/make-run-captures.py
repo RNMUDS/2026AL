@@ -119,7 +119,7 @@ def main(src_path):
         src_html, n = pat.subn(lambda m: new, src_html)
         SRC.write_text(src_html, encoding="utf-8")
         print(f"{png.name}  {size[0]}x{size[1]}px → 表示 {lw}x{lh_}  ({len(out)}行)  本文更新={n}")
-        if "show_window(" in code and win_png.exists():
+        if ("show_window(" in code or "AL2_CAPTURE" in code) and win_png.exists():
             wimg = Image.open(win_png)
             ww, wh = wimg.size            # 窓の画像は等倍で表示する
             walt = html.escape(f"{fname} を実行して開いた窓（最後まで進めたところ）", quote=True)
