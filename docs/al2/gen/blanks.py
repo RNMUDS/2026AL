@@ -59,17 +59,6 @@ BLANKS = {
       "合計時間が短いほうを最良にする（幅優先探索は駅の数しか見ていない）",
       ["len(route) < len(best_route)", "route_minutes(route) > route_minutes(best_route)"]),
 ],
-"AL2-12-ex2.py": [
-    B("if used + minutes <= limit:", "used + minutes <= limit",
-      "貪欲法: 残り時間に入るクエストだけ受ける",
-      ["minutes <= limit", "used <= limit"]),
-    B("if t >= minutes:", "t >= minutes",
-      "残り時間 t にこのクエストが入るときだけ「受ける」を考える",
-      ["t <= minutes", "t > 0"]),
-    B("if best[i - 1][t - minutes] + score > best[i][t]:", "best[i - 1][t - minutes] + score > best[i][t]",
-      "このクエストを「受ける」ほうが得点が高いなら、表を書き直す",
-      ["best[i - 1][t] > best[i][t]", "score > best[i][t]"]),
-],
 # ---------------- 第13回 ----------------
 "AL2-13-ex2.py": [
     B("if nearest is None or distance[here][j] < distance[here][nearest]:", "distance[here][j] < distance[here][nearest]",
@@ -130,17 +119,6 @@ BLANKS.update({
     B("total = total + minutes", "total + minutes",
       "見つかった路線の時間を合計に足す",
       ["total + 1", "minutes"]),
-],
-"AL2-12-ex1.py": [
-    B("middle = (low + high) // 2", "(low + high) // 2",
-      "作戦B: 残っている範囲の中央を聞く",
-      ["(low + high) / 2", "low + 1"]),
-    B("low_a = low_a + 1", "low_a + 1",
-      "作戦A: 外れたら候補が1つ減るだけ",
-      ["low_a * 2", "high_a - 1"]),
-    B("high_b = middle - 1", "high_b = middle - 1",
-      "中央より小さい側に答えがあるので、上限を中央の1つ下にする",
-      ["low_b = middle + 1", "high_b = middle"]),
 ],
 "AL2-13-ex1.py": [
     B("if r < 0 or r >= rows or c < 0 or c >= cols:", "r < 0 or r >= rows or c < 0 or c >= cols",
