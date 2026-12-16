@@ -60,14 +60,6 @@ BLANKS = {
       ["len(route) < len(best_route)", "route_minutes(route) > route_minutes(best_route)"]),
 ],
 # ---------------- 第13回 ----------------
-"AL2-13-ex2.py": [
-    B("if nearest is None or distance[here][j] < distance[here][nearest]:", "distance[here][j] < distance[here][nearest]",
-      "いまいる場所からいちばん近い配達先を選ぶ",
-      ["distance[here][j] > distance[here][nearest]", "j < nearest"]),
-    B("return tuple(visited[1:])", "tuple(visited[1:])",
-      "営業所（0番）を除いた、回る順番を返す",
-      ["tuple(visited)", "visited[0]"]),
-],
 "AL2-14-ex2.py": [
     B("nearest = None", "nearest = None",
       "バグ修正: 最初は「まだ候補なし」にして、最初の未訪問の家で必ず更新されるようにする",
@@ -119,17 +111,6 @@ BLANKS.update({
     B("total = total + minutes", "total + minutes",
       "見つかった路線の時間を合計に足す",
       ["total + 1", "minutes"]),
-],
-"AL2-13-ex1.py": [
-    B("if r < 0 or r >= rows or c < 0 or c >= cols:", "r < 0 or r >= rows or c < 0 or c >= cols",
-      "迷路の外に出たかどうかを調べる",
-      ["r > rows or c > cols", "r == 0 and c == 0"]),
-    B("if total + cost_map[nr][nc] < distance[(nr, nc)]:", "total + cost_map[nr][nc] < distance[(nr, nc)]",
-      "となりのマスへ行く合計が、表の値より短いときだけ書き直す",
-      ["total < distance[(nr, nc)]", "cost_map[nr][nc] < distance[(nr, nc)]"]),
-    B("heapq.heappush(queue, (distance[(nr, nc)], (nr, nc)))", "(distance[(nr, nc)], (nr, nc))",
-      "（合計秒数, マス）の組を入れる。秒数で並ぶようにする",
-      ["((nr, nc), distance[(nr, nc)])", "distance[(nr, nc)]"]),
 ],
 "AL2-14-ex1.py": [
     B('return None, "迷路の外に出てしまいました"', 'return None, "迷路の外に出てしまいました"',
