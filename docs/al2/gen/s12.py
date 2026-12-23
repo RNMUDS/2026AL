@@ -458,7 +458,7 @@ submit = f"""    <p style="margin-bottom:1.2rem">
     </div>
 
     <div class="concept-box" style="margin-top:1.5rem">
-      <h4>配点（第11〜14回）</h4>
+      <h4>配点（第11〜13回）</h4>
       <table>
         <tr><th>点</th><th>条件</th></tr>
         <tr><td>100点</td><td>締切までに提出し、その回の課題要件を満たしている</td></tr>

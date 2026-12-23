@@ -1,106 +1,109 @@
-# print デバッグ: プログラムの途中に print を入れて、変数の中身を目で見る
-# ここでは「貪欲法で配達ルートを作る関数」にバグを1つしこんである。
+# 第14回 例2: 展示の前に「答えが正しいか」をプログラムに確かめさせる
+# 小さい問題なら、全探索（第8回）で本当の最短が分かる。それと比べて、自分の関数の答えを点検する。
+# 画面は使わない。結果はターミナルに OK / NG で出る。
+#
+# ★ 自分の作品で使うときは、greedy と bit_dp（と、そこから呼ばれる trace_back）だけを入れ替える。
+#   distance は、このファイルのものを残す（ここの地点は、名前なしの (x, y) なので）。
 import math
+import random
+from itertools import permutations
 
-places = [
-    ("営業所", 0, 0),
-    ("A宅", 2, 5),
-    ("B宅", 5, 2),
-    ("C宅", 4, 6),
+
+def distance(a, b):
+    """2つの地点 (x, y) の間のまっすぐな距離。"""
+    return math.dist(a, b)
+
+
+def route_length(spots, route):
+    """route（地点の番号の並び）の順に進んだ長さの合計。"""
+    return sum(distance(spots[route[i]], spots[route[i + 1]]) for i in range(len(route) - 1))
+
+
+def greedy(spots):
+    """貪欲法（第9回）: いちばん近い、まだ行っていない地点へ進む。"""
+    route = [0]
+    left = set(range(1, len(spots)))
+    while left:
+        nearest = min(left, key=lambda j: distance(spots[route[-1]], spots[j]))
+        route.append(nearest)
+        left.remove(nearest)
+    return route + [0]
+
+
+def greedy_wrong(spots):
+    """わざとまちがえた貪欲法: 最後に出発点 0 へ戻るのを忘れている。"""
+    return greedy(spots)[:-1]
+
+
+def bit_dp(spots):
+    """bitDP（第10回）: 回った地点の集合といまいる地点ごとに、最短の (長さ, ルート) を残す。
+    点検用に短く書くため、ルートそのものを表に入れている。"""
+    n = len(spots)
+    table = {(1, 0): (0, [0])}
+    for visited in range(1, 1 << n):
+        for here in range(n):
+            if (visited, here) not in table:
+                continue
+            length, route = table[(visited, here)]
+            for nxt in range(n):
+                if visited & (1 << nxt):
+                    continue
+                key = (visited | (1 << nxt), nxt)
+                new = length + distance(spots[here], spots[nxt])
+                if key not in table or new < table[key][0]:
+                    table[key] = (new, route + [nxt])
+    full = (1 << n) - 1
+    ends = [table[(full, j)] for j in range(n) if (full, j) in table]
+    best = min(ends, key=lambda e: e[0] + distance(spots[e[1][-1]], spots[0]))
+    return best[1] + [0]
+
+
+def shortest_length(spots):
+    """全探索（第8回）: 全部の順番を試して、本当の最短の長さを返す。地点は7か所くらいまで。"""
+    others = range(1, len(spots))
+    return min(route_length(spots, [0, *order, 0]) for order in permutations(others))
+
+
+def check(func, spots, must_be_shortest):
+    """func の答えを点検する。問題がなければ ""、あればその理由を返す。"""
+    route = func(spots)
+    if len(route) < 2 or route[0] != 0 or route[-1] != 0:
+        return "出発点に戻っていない"
+    if sorted(route[:-1]) != list(range(len(spots))):
+        return "行っていない地点か、2回行った地点がある"
+    gap = route_length(spots, route) - shortest_length(spots)
+    if must_be_shortest and gap > 1e-9:             # 1e-9 は、小数の計算で出るごく小さなずれを見のがすため
+        return f"最短より {gap:.2f} 長い"
+    return ""
+
+
+# ★ 展示で起きそうな、特別な入力
+rng = random.Random(14)                             # 14 を決めておくと、毎回同じ地図になる
+CASES = [
+    ("地点が1つだけ", [[(3, 3)]]),
+    ("地点が2つだけ", [[(0, 0), (4, 3)]]),
+    ("同じ場所に2つ", [[(0, 0), (5, 5), (5, 5), (9, 1)]]),
+    ("一直線に並ぶ", [[(0, 0), (6, 0), (2, 0), (9, 0), (4, 0)]]),
+    ("でたらめな地図30枚", [[(rng.randint(0, 20), rng.randint(0, 12)) for _ in range(7)] for _ in range(30)]),
 ]
 
-n = len(places)
-distance = []
-for i in range(n):
-    row = []
-    for j in range(n):
-        d = math.sqrt((places[i][1] - places[j][1]) ** 2 + (places[i][2] - places[j][2]) ** 2)
-        row.append(round(d, 2))
-    distance.append(row)
-
-print("距離の表")
-print("      " + "".join(f"{j:>8}" for j in range(n)))
-for i in range(n):
-    print(f"  {i}   " + "".join(f"{distance[i][j]:>8}" for j in range(n)))
-print()
+# 点検する関数。bitDP は「必ず最短」のはず、貪欲法は「最短とは限らない」ので、そこは調べない
+TARGETS = [("貪欲法", greedy, False), ("bitDP", bit_dp, True), ("まちがい入り", greedy_wrong, False)]
 
 
-def greedy_buggy():
-    """貪欲法でルートを作る（バグあり）"""
-    visited = [0]
-    here = 0
-    while len(visited) < n:
-        nearest = 0                       # ← ここがバグ。0番はすでに訪問済みなのに初期値にしている
-        for j in range(n):
-            if j in visited:
-                continue
-            if distance[here][j] < distance[here][nearest]:
-                nearest = j
-        visited.append(nearest)
-        here = nearest
-    return visited
+def main():
+    for name, func, must_be_shortest in TARGETS:
+        print(f"[{name}] {func.__name__}")
+        for title, maps in CASES:
+            reasons = []                            # NG になった地図の理由を集める
+            for spots in maps:
+                reason = check(func, spots, must_be_shortest)
+                if reason != "":
+                    reasons.append(reason)
+            if len(reasons) == 0:
+                print(f"  OK  {title}")
+            else:
+                print(f"  NG  {title} … {reasons[0]}（{len(reasons)}/{len(maps)}枚）")
 
 
-def greedy_with_print():
-    """同じ関数に print を入れて、中で何が起きているかを見る"""
-    visited = [0]
-    here = 0
-    while len(visited) < n:
-        nearest = 0
-        print(f"  [ここまで] visited={visited}  here={here}  nearest の初期値={nearest}")
-        for j in range(n):
-            if j in visited:
-                print(f"      j={j} はすでに訪問済み → とばす")
-                continue
-            print(f"      j={j}: distance[{here}][{j}]={distance[here][j]}"
-                  f"  vs  distance[{here}][{nearest}]={distance[here][nearest]}")
-            if distance[here][j] < distance[here][nearest]:
-                nearest = j
-                print(f"        → nearest を {j} に更新")
-        print(f"  [結果] nearest={nearest} を訪問する")
-        print()
-        visited.append(nearest)
-        here = nearest
-    return visited
-
-
-def greedy_fixed():
-    """修正版: nearest の初期値を None にして、最初の1件で必ず更新されるようにする"""
-    visited = [0]
-    here = 0
-    while len(visited) < n:
-        nearest = None
-        for j in range(n):
-            if j in visited:
-                continue
-            if nearest is None or distance[here][j] < distance[here][nearest]:
-                nearest = j
-        visited.append(nearest)
-        here = nearest
-    return visited
-
-
-print("=" * 62)
-print("バグのある関数の結果")
-print("=" * 62)
-result = greedy_buggy()
-print("  訪問した順番:", result)
-# set() は同じものを1つにまとめる。もとの数と減っていれば、同じ場所が2回入っている
-print("  同じ場所が2回入っていないか:", len(result) != len(set(result)))
-print()
-
-print("=" * 62)
-print("print を入れて、中で何が起きているかを見る")
-print("=" * 62)
-greedy_with_print()
-
-print("=" * 62)
-print("修正版の結果")
-print("=" * 62)
-result = greedy_fixed()
-print("  訪問した順番:", result)
-names = [places[i][0] for i in result]
-print("  ルート:", " → ".join(names) + " → " + places[0][0])
-print()
-print("print を入れると、どの行で判断がおかしくなったかが目で見える。")
-print("バグが直ったら、入れた print は消す。")
+main()

@@ -59,15 +59,6 @@ BLANKS = {
       "合計時間が短いほうを最良にする（幅優先探索は駅の数しか見ていない）",
       ["len(route) < len(best_route)", "route_minutes(route) > route_minutes(best_route)"]),
 ],
-# ---------------- 第13回 ----------------
-"AL2-14-ex2.py": [
-    B("nearest = None", "nearest = None",
-      "バグ修正: 最初は「まだ候補なし」にして、最初の未訪問の家で必ず更新されるようにする",
-      ["nearest = 0", "nearest = here"]),
-    B("if nearest is None or distance[here][j] < distance[here][nearest]:", "nearest is None or distance[here][j] < distance[here][nearest]",
-      "候補がまだ無いか、より近いときに更新する",
-      ["distance[here][j] < distance[here][nearest]", "nearest is None"]),
-],
 "AL2-15-ex2.py": [
     B("value = function()", "function()",
       "表の各方法を順に呼び出して答えを受け取る",
@@ -111,14 +102,6 @@ BLANKS.update({
     B("total = total + minutes", "total + minutes",
       "見つかった路線の時間を合計に足す",
       ["total + 1", "minutes"]),
-],
-"AL2-14-ex1.py": [
-    B('return None, "迷路の外に出てしまいました"', 'return None, "迷路の外に出てしまいました"',
-      "外に出たら、道の代わりに None と理由を返して止める",
-      ['return route, "OK"', "continue"]),
-    B("if route[-1] != goal:", "route[-1] != goal",
-      "最後のマスがゴールでなければ受けつけない",
-      ["route[0] != start", "len(route) == 0"]),
 ],
 "AL2-15-ex1.py": [
     B("current = queue.popleft()", "queue.popleft()",

@@ -99,9 +99,12 @@ def parse_nav(text):
         line = line.strip()
         if not line:
             continue
-        parts = line.split()
-        label, href = parts[0], parts[1]
-        cls = f' class="{parts[2]}"' if len(parts) > 2 else ""
+        # ラベルには空白が入ってよい（例: 「例1 並べる #sec-examples」）。#… か ….html… がリンク先
+        entry = re.match(r"(.+?)\s+(#\S+|\S+\.html\S*)(?:\s+(\S+))?$", line)
+        if not entry:
+            raise SystemExit(f"NAV の書き方が読めない: {line}")
+        label, href = entry[1], entry[2]
+        cls = f' class="{entry[3]}"' if entry[3] else ""
         links.append((label, href, cls))
     return links, text[m.end():].lstrip("\n")
 
